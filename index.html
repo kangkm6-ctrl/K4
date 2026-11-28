@@ -78,6 +78,12 @@ ul.plain li{margin:4px 0;font-size:14px}
 .pop b{font-size:15px}
 .fam{margin-top:6px}
 .fam .chip{margin:3px 4px 3px 0;font-size:13px;padding:3px 10px}
+.rec.tap{cursor:pointer}
+.rec .chev{color:var(--sub);font-size:20px;line-height:1}
+.dtbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.dtbl td,.dtbl th{padding:7px 4px;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.dtbl th{color:var(--sub);font-size:12px;border-top:0}
+.up{color:var(--c2)}.down{color:var(--c4)}
 .fine{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5}
 </style>
 </head>
@@ -258,7 +264,7 @@ var records=load();
 records.sort(function(a,b){return a.ts-b.ts;});
 
 /* ---------- 상태 ---------- */
-var S={tab:"check",quiz:null,result:null,confirmDel:null,toast:"",importMsg:""};
+var S={detail:null,tab:"check",quiz:null,result:null,confirmDel:null,toast:"",importMsg:""};
 
 /* ---------- 계산 ---------- */
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -372,6 +378,45 @@ function chart(){
   s+='<div class="sub" style="margin-top:4px">위로 갈수록 E·S·T·J, 아래로 갈수록 I·N·F·P 쪽이에요. 가운데 점선(50)이 경계예요.</div>';
   return s;
 }
+function viewDetail(){
+  var idx=-1;for(var i=0;i<records.length;i++){if(records[i].id===S.detail){idx=i;break;}}
+  if(idx<0){S.detail=null;return viewHistory();}
+  var r=records[idx],prev=idx>0?records[idx-1]:null,next=idx<records.length-1?records[idx+1]:null,t=TYPES[r.type]||["","","",""];
+  var d=new Date(r.ts);
+  var h='<div class="row" style="margin-bottom:6px"><button class="btn small" data-a="closedetail">‹ 기록 목록</button>'+
+    (prev?'<button class="btn small" data-a="open" data-id="'+esc(prev.id)+'">이전 기록</button>':'')+
+    (next?'<button class="btn small" data-a="open" data-id="'+esc(next.id)+'">다음 기록</button>':'')+'</div>';
+  h+='<div class="card"><div class="sub" style="text-align:center">'+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+("0"+d.getHours()).slice(-2)+':'+("0"+d.getMinutes()).slice(-2)+' · '+modeName(r.mode)+' 검사 · '+(idx+1)+'/'+records.length+'번째 기록</div>'+
+    '<div class="type">'+esc(r.type)+'</div><div class="tname">'+esc(t[0])+'</div>'+axisBars(r.scores,r.detail)+'</div>';
+  // 한눈에 보기
+  var edges=[],strong=[];
+  AXKEY.forEach(function(k,a){var p=r.scores[k];if(isEdge(p))edges.push(AX[a][0]+"/"+AX[a][1]);else{var lp=letterPct(r.scores,a);if(lp[1]>=70)strong.push(lp[0]+" "+lp[1]+"%");}});
+  h+='<div class="card"><h2>한눈에 보기</h2><div class="kv"><span>뚜렷한 축 (70%↑)</span><b>'+(strong.length?esc(strong.join(", ")):"없음")+'</b></div>'+
+    '<div class="kv"><span>경계 구간 축 (42~58%)</span><b>'+(edges.length?esc(edges.join(", ")):"없음")+'</b></div>'+
+    '<div class="sub" style="margin-top:8px">'+(edges.length?'경계 구간 축은 상황에 따라 글자가 쉽게 바뀌어요. 글자보다 퍼센트의 변화를 보세요.':'모든 축의 선호가 비교적 분명한 상태예요.')+'</div></div>';
+  // 이전 기록과 비교
+  h+='<div class="card"><h2>이전 기록과 비교</h2>';
+  if(prev){
+    h+='<div class="sub">'+fmtFull(prev.ts)+' <b>'+esc(prev.type)+'</b> → 이 기록 <b>'+esc(r.type)+'</b></div><table class="dtbl"><tr><th>축</th><th>이전</th><th>이번</th><th>변화</th></tr>';
+    AXKEY.forEach(function(k,a){
+      var dv=r.scores[k]-prev.scores[k];
+      var cls=dv>0?"up":dv<0?"down":"";
+      var towards=Math.abs(dv)>=10?(dv>0?AX[a][0]:AX[a][1])+" 쪽":"";
+      h+='<tr><td>'+AX[a][0]+'/'+AX[a][1]+'</td><td>'+prev.scores[k]+'%</td><td>'+r.scores[k]+'%</td><td class="'+cls+'">'+(dv>0?'+':'')+dv+(towards?' · '+towards:'')+'</td></tr>';
+    });
+    h+='</table><div class="fine">퍼센트는 각 축 첫 글자(E·S·T·J) 쪽 비율이에요.</div>';
+  }else h+='<div class="sub">이 기록이 첫 기록이에요.</div>';
+  h+='</div>';
+  h+=popCard(r.type);
+  h+='<div class="card"><h2>이 유형의 모습</h2><ul class="plain"><li><b>강점</b> · '+esc(t[1])+'</li><li><b>주의</b> · '+esc(t[2])+'</li><li><b>방향 팁</b> · '+esc(t[3])+'</li></ul></div>';
+  h+='<div class="card"><h2>내 메모</h2><label class="f">그때의 상황</label><textarea id="f-dnote" placeholder="이 결과에 영향을 준 일">'+esc(r.note||"")+'</textarea>'+
+    '<label class="f">그때의 방향 한 줄</label><input type="text" id="f-ddir" value="'+esc(r.dir||"")+'" placeholder="예: 이번 달은 정리하고 하나만 끝낸다">'+
+    '<div class="row" style="margin-top:12px"><button class="btn primary" data-a="savedetail" data-id="'+esc(r.id)+'">메모 저장</button></div></div>';
+  h+='<div style="margin:14px 0">'+(S.confirmDel===r.id?
+     '<button class="btn small danger" data-a="del" data-id="'+esc(r.id)+'">정말 삭제</button> <button class="btn small" data-a="delcancel">취소</button>':
+     '<button class="btn small danger" data-a="delask" data-id="'+esc(r.id)+'">이 기록 삭제</button>')+'</div>';
+  return h;
+}
 function viewHistory(){
   var h='<h1>기록과 변화</h1>';
   h+='<div class="card"><h2>축별 추이</h2>'+chart()+'</div>';
@@ -379,7 +424,7 @@ function viewHistory(){
   if(!records.length)h+='<div class="empty">아직 기록이 없어요. [체크] 탭에서 시작해 보세요.</div>';
   records.slice().reverse().forEach(function(r){
     var mini=AXKEY.map(function(k,a){var lp=letterPct(r.scores,a);return lp[0]+lp[1];}).join(" · ");
-    h+='<div class="rec"><div class="h"><span class="t">'+esc(r.type)+'</span><span class="sub">'+fmtDate(r.ts)+' · '+modeName(r.mode)+'</span></div>'+
+    h+='<div class="rec tap" data-a="open" data-id="'+esc(r.id)+'"><div class="h"><span class="t">'+esc(r.type)+'</span><span class="sub">'+fmtDate(r.ts)+' · '+modeName(r.mode)+' <span class="chev">›</span></span></div>'+
        '<div class="sub">'+esc(mini)+'</div>'+
        (r.note?'<div class="note">'+esc(r.note)+'</div>':'')+
        (r.dir?'<div class="dirline">방향: '+esc(r.dir)+'</div>':'')+
@@ -440,7 +485,7 @@ function viewBackup(){
 }
 var TABS=[["check","✦","체크"],["history","〰","기록"],["direction","➤","방향"],["backup","⇅","백업"]];
 function render(){
-  var v=S.tab==="check"?viewCheck():S.tab==="history"?viewHistory():S.tab==="direction"?viewDirection():viewBackup();
+  var v=S.tab==="check"?viewCheck():S.tab==="history"?(S.detail?viewDetail():viewHistory()):S.tab==="direction"?viewDirection():viewBackup();
   document.getElementById("app").innerHTML=v+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':"");
   document.getElementById("tabs").innerHTML=TABS.map(function(t){return '<button data-a="tab" data-t="'+t[0]+'" class="'+(S.tab===t[0]?"on":"")+'"><b>'+t[1]+'</b>'+t[2]+'</button>';}).join("");
 }
@@ -451,7 +496,7 @@ function val(id){var e=document.getElementById(id);return e?e.value.trim():"";}
 document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-a]");if(!el)return;
   var a=el.getAttribute("data-a");
-  if(a==="tab"){S.tab=el.getAttribute("data-t");S.confirmDel=null;S.importMsg="";window.scrollTo(0,0);render();}
+  if(a==="tab"){S.detail=null;S.tab=el.getAttribute("data-t");S.confirmDel=null;S.importMsg="";window.scrollTo(0,0);render();}
   else if(a==="start"){var m=el.getAttribute("data-m"),qs=m==="official"?buildOfficial():questionsFor(m);S.quiz={mode:m,qs:qs,k:0,ans:[]};render();}
   else if(a==="ans"){
     var z=S.quiz;z.ans[z.k]=Number(el.getAttribute("data-v"));
@@ -468,9 +513,12 @@ document.addEventListener("click",function(ev){
     persist();S.result=null;S.tab="direction";window.scrollTo(0,0);toast("기록을 저장했어요");
   }
   else if(a==="savedir"){var l=records[records.length-1];if(l){l.dir=val("f-dir2");persist();toast("방향을 저장했어요");}}
+  else if(a==="open"){S.detail=el.getAttribute("data-id");S.confirmDel=null;window.scrollTo(0,0);render();}
+  else if(a==="closedetail"){S.detail=null;S.confirmDel=null;window.scrollTo(0,0);render();}
+  else if(a==="savedetail"){var rid=el.getAttribute("data-id");records.forEach(function(x){if(x.id===rid){x.note=val("f-dnote");x.dir=val("f-ddir");}});persist();toast("메모를 저장했어요");}
   else if(a==="delask"){S.confirmDel=el.getAttribute("data-id");render();}
   else if(a==="delcancel"){S.confirmDel=null;render();}
-  else if(a==="del"){var id=el.getAttribute("data-id");records=records.filter(function(r){return r.id!==id;});S.confirmDel=null;persist();toast("삭제했어요");}
+  else if(a==="del"){var id=el.getAttribute("data-id");records=records.filter(function(r){return r.id!==id;});S.confirmDel=null;S.detail=null;persist();toast("삭제했어요");}
   else if(a==="copy"){
     var ta=document.getElementById("f-export");
     var done=function(){toast("복사했어요");};
