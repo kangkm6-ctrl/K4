@@ -69,6 +69,14 @@ ul.plain li{margin:4px 0;font-size:14px}
 .warnbox{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
 .kv{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-top:1px dashed var(--line)}
 .kv:first-of-type{border-top:0}
+.pop{display:grid;gap:10px;margin-top:6px}
+.pop .r{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;font-size:13px}
+.pop .pb{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.pop .pb i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.pop b{font-size:15px}
+.fam{margin-top:6px}
+.fam .chip{margin:3px 4px 3px 0;font-size:13px;padding:3px 10px}
+.fine{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -140,6 +148,29 @@ var SHIFT={
  J:"계획과 마무리를 중시하는 시기예요. 추진력은 좋으니, 일정에 여유를 일부러 남겨 두세요.",
  P:"유연하게 탐색하는 시기예요. 선택지를 넓히기에 좋지만, 결정 기한을 정해 두세요."
 };
+
+// 유형별 인구 비율(%)
+// 한국: 어세스타(한국 MBTI 공식 보급기관) 발표, 2023.1 보도 / 미국: MBTI Manual (1998)
+var KR={ISTJ:12.8,ESTJ:12.4,ENFP:9.7,ISFJ:8.3,ESFJ:8.2,ESFP:7.2,INFP:6.7,ISFP:6.5,ESTP:4.2,ISTP:4.1,ENTP:3.6,ENTJ:3.5,ENFJ:3.3,INTJ:3.3,INTP:3.2,INFJ:2.9};
+var US={ISFJ:13.8,ESFJ:12.3,ISTJ:11.6,ISFP:8.8,ESTJ:8.7,ESFP:8.5,ENFP:8.1,ISTP:5.4,INFP:4.4,ESTP:4.3,INTP:3.3,ENTP:3.2,ENFJ:2.5,INTJ:2.1,ENTJ:1.8,INFJ:1.5};
+// 자주 거론되는 유명인 (공식 검사 결과가 아닌 비공식 추정)
+var FAMOUS={
+ ISTJ:["워런 버핏","앙겔라 메르켈"],ISFJ:["마더 테레사","엘리자베스 2세"],INFJ:["마틴 루터 킹","넬슨 만델라"],INTJ:["일론 머스크","니콜라 테슬라"],
+ ISTP:["마이클 조던","브루스 리"],ISFP:["마이클 잭슨","빈센트 반 고흐"],INFP:["윌리엄 셰익스피어","존 레논"],INTP:["알베르트 아인슈타인","빌 게이츠"],
+ ESTP:["어니스트 헤밍웨이","마돈나"],ESFP:["엘비스 프레슬리","마릴린 먼로"],ENFP:["로빈 윌리엄스","월트 디즈니"],ENTP:["토머스 에디슨","마크 트웨인"],
+ ESTJ:["헨리 포드","고든 램지"],ESFJ:["테일러 스위프트","휴 잭맨"],ENFJ:["오프라 윈프리","모건 프리먼"],ENTJ:["스티브 잡스","나폴레옹"]
+};
+function rankOf(tbl,type){var c=1;Object.keys(tbl).forEach(function(k){if(tbl[k]>tbl[type])c++;});return c;}
+function popCard(type){
+  var kr=KR[type],us=US[type];if(kr==null)return "";
+  var lab=kr>=8?"흔한 편":kr>=4?"보통":"드문 편";
+  var row=function(nm,v,rk){return '<div class="r"><span>'+nm+'</span><div class="pb"><i style="width:'+Math.min(100,v/14*100).toFixed(0)+'%"></i></div><span><b>'+v.toFixed(1)+'%</b> · '+rk+'위</span></div>';};
+  return '<div class="card"><h2>전체 인구 중 이 성향은?</h2>'+
+    '<div class="sub">한국인 100명 중 약 <b>'+Math.round(kr)+'명</b>이 '+esc(type)+'예요. <span class="chip">'+lab+'</span></div>'+
+    '<div class="pop">'+row("한국",kr,rankOf(KR,type))+row("미국",us,rankOf(US,type))+'</div>'+
+    '<h2 style="margin-top:14px">자주 거론되는 유명인</h2><div class="fam">'+(FAMOUS[type]||[]).map(function(n){return '<span class="chip">'+esc(n)+'</span>';}).join("")+'</div>'+
+    '<div class="fine">※ 한국: 어세스타 발표 분포(2023.1 보도), 미국: MBTI Manual(1998) 추정치예요. 공식 검사 기준이라 이 앱의 간이 결과와는 차이가 있을 수 있어요. 유명인의 MBTI는 본인 공식 검사 결과가 아니라 대중적으로 많이 거론되는 비공식 추정이에요.</div></div>';
+}
 var PROMPTS=[
  "이번 변화는 최근의 어떤 사건이나 환경 때문일까?",
  "지금 가장 많은 에너지를 쓰는 일이 내가 원하는 방향과 맞는가?",
@@ -223,6 +254,7 @@ function viewQuiz(){
 function viewResult(){
   var r=S.result,prev=records[records.length-1],t=TYPES[r.type];
   var h='<div class="card"><div class="sub" style="text-align:center">오늘의 결과</div><div class="type">'+esc(r.type)+'</div><div class="tname">'+esc(t[0])+'</div>'+axisBars(r.scores)+'</div>';
+  h+=popCard(r.type);
   if(prev){
     var parts=[];
     AXKEY.forEach(function(k,a){var d=r.scores[k]-prev.scores[k];if(Math.abs(d)>=10)parts.push(AX[a][0]+"/"+AX[a][1]+" "+prev.scores[k]+"→"+r.scores[k]+" ("+(d>0?"+":"")+d+")");});
@@ -285,6 +317,7 @@ function viewDirection(){
   var n=records.length,last=records[n-1],prev=n>1?records[n-2]:null,t=TYPES[last.type];
   h+='<div class="card"><div class="sub">요즘의 나 · '+fmtFull(last.ts)+'</div><div class="type" style="font-size:38px">'+esc(last.type)+'</div><div class="tname">'+esc(t[0])+'</div>'+
      '<ul class="plain"><li><b>강점</b> · '+esc(t[1])+'</li><li><b>주의</b> · '+esc(t[2])+'</li><li><b>방향 팁</b> · '+esc(t[3])+'</li></ul></div>';
+  h+=popCard(last.type);
   // 기본형
   h+='<div class="card"><h2>기본형 vs 요즘형</h2>';
   if(n>=3){
