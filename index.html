@@ -257,9 +257,14 @@ function load(){
   return mem;
 }
 function persist(){
-  mem=records;
+  mem=records;meta.mod=Date.now();saveMeta();
   try{localStorage.setItem(KEY,JSON.stringify({v:1,records:records}));storageOK=true;}catch(e){storageOK=false;}
 }
+var META="mbti-compass-meta-v1";
+function loadMeta(){try{return JSON.parse(localStorage.getItem(META))||{};}catch(e){return {};}}
+function saveMeta(){try{localStorage.setItem(META,JSON.stringify(meta));}catch(e){}}
+var meta=loadMeta();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 var records=load();
 records.sort(function(a,b){return a.ts-b.ts;});
 
@@ -301,6 +306,7 @@ function viewCheck(){
   var last=records[records.length-1];
   var h='<h1>MBTI 나침반</h1><div class="sub">요즘의 나를 가볍게 확인하고, 변화를 기록해서 방향을 잡아요.</div>';
   if(!storageOK)h+='<div class="warnbox">이 브라우저에서는 저장이 유지되지 않을 수 있어요. [백업] 탭에서 기록을 복사해 두세요.</div>';
+  if(needBackup())h+='<div class="warnbox">백업하지 않은 기록이 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 <a href="#" data-a="tab" data-t="backup" style="color:inherit;font-weight:700">백업</a>해 두세요.</div>';
   if(last){
     h+='<div class="card"><div class="sub">가장 최근 기록 · '+fmtFull(last.ts)+'</div><div class="type">'+esc(last.type)+'</div><div class="tname">'+esc((TYPES[last.type]||[""])[0])+'</div>'+
        (last.dir?'<div class="dirline">방향: '+esc(last.dir)+'</div>':'')+'</div>';
@@ -474,12 +480,64 @@ function viewDirection(){
      '<div style="margin-top:10px"><button class="btn primary" data-a="savedir">방향 저장</button></div></div>';
   return h;
 }
+function p2(n){return ("0"+n).slice(-2);}
+function needBackup(){
+  if(!records.length)return false;
+  var last=meta.mod||records[records.length-1].ts;
+  return (meta.backup||0)<last;
+}
+function payload(){return JSON.stringify({app:"mbti-compass",v:1,exportedAt:Date.now(),records:records});}
+function fileName(){var d=new Date();return "MBTI나침반-백업-"+d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+".json";}
+function b64(u8){var s="";for(var i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
+function unb64(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+async function toCode(str){
+  try{
+    if(typeof CompressionStream!=="undefined"){
+      var cs=new CompressionStream("gzip"),w=cs.writable.getWriter();
+      w.write(new TextEncoder().encode(str));w.close();
+      var buf=await new Response(cs.readable).arrayBuffer();
+      return "MBTI1z:"+b64(new Uint8Array(buf));
+    }
+  }catch(e){}
+  return "MBTI1:"+b64(new TextEncoder().encode(str));
+}
+async function fromCode(text){
+  var t=String(text||"").trim();
+  if(/^MBTI1z?:/.test(t)){
+    t=t.replace(/\s+/g,"");
+    if(t.indexOf("MBTI1z:")===0){
+      var ds=new DecompressionStream("gzip"),w=ds.writable.getWriter();
+      w.write(unb64(t.slice(7)));w.close();
+      return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
+    }
+    return new TextDecoder().decode(unb64(t.slice(6)));
+  }
+  return t;
+}
+function markBackup(){meta.backup=Date.now();saveMeta();}
+function ensureCode(){
+  var sig=records.length+":"+(meta.mod||0);
+  if(S.codeSig!==sig){
+    S.codeSig=sig;S.code="";
+    toCode(payload()).then(function(c){if(S.codeSig===sig){S.code=c;var e=document.getElementById("f-code");if(e)e.value=c;}});
+  }
+}
 function viewBackup(){
-  var json=JSON.stringify({v:1,records:records});
-  var h='<h1>백업·복원</h1><div class="sub">기록은 이 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우면 사라질 수 있으니 가끔 복사해 두세요.</div>';
+  ensureCode();
+  var last=meta.backup?(function(){var d=new Date(meta.backup);return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+" "+p2(d.getHours())+":"+p2(d.getMinutes());})():"아직 없음";
+  var h='<h1>백업·복원</h1><div class="sub">기록은 이 폰의 브라우저에만 저장돼요. 폰을 바꾸기 전에 아래 방법으로 옮겨 두세요.</div>';
   if(!storageOK)h+='<div class="warnbox">지금 이 환경에서는 브라우저 저장이 막혀 있어서, 페이지를 닫으면 기록이 사라질 수 있어요.</div>';
-  h+='<div class="card"><h2>내보내기</h2><textarea id="f-export" readonly>'+esc(json)+'</textarea><div style="margin-top:10px"><button class="btn primary" data-a="copy">기록 복사</button></div></div>';
-  h+='<div class="card"><h2>가져오기 (합치기)</h2><textarea id="f-import" placeholder="복사해 둔 기록을 여기에 붙여넣기"></textarea><div style="margin-top:10px"><button class="btn" data-a="import">가져오기</button></div>'+
+  h+='<div class="card"><h2>백업 상태</h2><div class="kv"><span>저장된 기록</span><b>'+records.length+'개</b></div><div class="kv"><span>마지막 백업</span><b>'+last+'</b></div>'+
+     (needBackup()?'<div class="warnbox" style="margin-top:10px">마지막 백업 이후 바뀐 기록이 있어요.</div>':(records.length?'<div class="sub" style="margin-top:10px">최신 상태로 백업돼 있어요.</div>':''))+
+     '<div class="fine">아이폰 Safari는 오래 안 쓰면 사이트 데이터를 지울 수 있어요. 홈 화면에 추가해서 쓰고, 가끔 백업해 두면 안전해요.</div></div>';
+  h+='<div class="card"><h2>① 다른 폰으로 옮기기 (추천)</h2><div class="sub" style="margin-bottom:10px">백업 파일을 만들어 새 폰으로 보내세요. 카카오톡 나에게 보내기, 에어드롭, 메일 등으로 전달하면 돼요.</div><div class="opts">'+
+     (typeof navigator.share==="function"?'<button class="btn primary" data-a="sharefile">백업 파일 공유하기</button>':'')+
+     '<button class="btn'+(typeof navigator.share==="function"?'':' primary')+'" data-a="dlfile">백업 파일로 저장하기</button></div>'+
+     '<div class="fine">새 폰에서는 이 앱의 같은 주소에 접속해 [백업] 탭 → "백업 파일 불러오기"를 누르세요. 기존 기록과 합쳐지고 중복은 생기지 않아요.</div></div>';
+  h+='<div class="card"><h2>② 이전 코드로 옮기기</h2><div class="sub" style="margin-bottom:8px">파일이 어렵다면 아래 코드를 복사해서 메시지로 보내고, 새 폰에서 붙여넣으세요. (압축돼 있어 짧아요)</div>'+
+     '<textarea id="f-code" readonly placeholder="코드를 만드는 중...">'+esc(S.code||"")+'</textarea><div style="margin-top:10px"><button class="btn" data-a="copy">코드 복사</button></div></div>';
+  h+='<div class="card"><h2>불러오기</h2><label class="btn" style="display:block;text-align:center">백업 파일 불러오기<input type="file" id="f-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label>'+
+     '<label class="f">또는 이전 코드 붙여넣기</label><textarea id="f-import" placeholder="복사해 둔 코드를 여기에 붙여넣기"></textarea><div style="margin-top:10px"><button class="btn" data-a="import">코드로 가져오기</button></div>'+
      (S.importMsg?'<div class="sub" style="margin-top:8px">'+esc(S.importMsg)+'</div>':'')+'</div>';
   return h;
 }
@@ -520,26 +578,55 @@ document.addEventListener("click",function(ev){
   else if(a==="delcancel"){S.confirmDel=null;render();}
   else if(a==="del"){var id=el.getAttribute("data-id");records=records.filter(function(r){return r.id!==id;});S.confirmDel=null;S.detail=null;persist();toast("삭제했어요");}
   else if(a==="copy"){
-    var ta=document.getElementById("f-export");
-    var done=function(){toast("복사했어요");};
-    var fallback=function(){try{ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);toast("선택됐어요. 길게 눌러 복사하세요");}catch(e){}};
+    var ta=document.getElementById("f-code");
+    if(!ta||!ta.value){toast("코드를 만드는 중이에요. 잠시 후 다시 눌러 주세요");return;}
+    var done=function(){markBackup();toast("복사했어요");};
+    var fallback=function(){try{ta.removeAttribute("readonly");ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);var ok=document.execCommand&&document.execCommand("copy");ta.setAttribute("readonly","");if(ok)done();else toast("선택됐어요. 길게 눌러 복사하세요");}catch(e){}};
     try{navigator.clipboard.writeText(ta.value).then(done,fallback);}catch(e){fallback();}
   }
-  else if(a==="import"){
+  else if(a==="dlfile"){
     try{
-      var o=JSON.parse(val("f-import")),inc=o&&o.records;
-      if(!Array.isArray(inc))throw new Error("x");
-      var have={};records.forEach(function(r){have[r.id]=1;});
-      var add=0;
-      inc.forEach(function(r){
-        if(r&&r.id&&!have[r.id]&&typeof r.ts==="number"&&r.scores&&AXKEY.every(function(k){return typeof r.scores[k]==="number";})){
-          records.push({id:String(r.id),ts:r.ts,mode:(r.mode==="full"||r.mode==="official")?r.mode:"quick",scores:{EI:r.scores.EI,SN:r.scores.SN,TF:r.scores.TF,JP:r.scores.JP},type:typeOf(r.scores),note:String(r.note||""),dir:String(r.dir||"")});
-          have[r.id]=1;add++;
-        }
-      });
-      records.sort(function(x,y){return x.ts-y.ts;});persist();
-      S.importMsg=add+"개의 기록을 추가했어요.";render();
-    }catch(e){S.importMsg="형식이 올바르지 않아요. 복사한 내용을 그대로 붙여넣어 주세요.";render();}
+      var bl=new Blob([payload()],{type:"application/json"}),u=URL.createObjectURL(bl),an=document.createElement("a");
+      an.href=u;an.download=fileName();document.body.appendChild(an);an.click();
+      setTimeout(function(){URL.revokeObjectURL(u);an.remove();},1500);
+      markBackup();toast("백업 파일을 저장했어요");
+    }catch(e){toast("파일 저장이 안 돼요. 코드로 옮겨 주세요");}
+  }
+  else if(a==="sharefile"){
+    try{
+      var f=new File([payload()],fileName(),{type:"text/plain"});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){
+        navigator.share({files:[f],title:"MBTI 나침반 백업"}).then(function(){markBackup();render();},function(){});
+      }else toast("이 브라우저는 파일 공유를 지원하지 않아요. 파일로 저장하기를 쓰세요");
+    }catch(e){toast("공유가 안 돼요. 파일로 저장하기를 쓰세요");}
+  }
+  else if(a==="import"){importText(val("f-import"));}
+});
+async function importText(raw){
+  try{
+    var txt=await fromCode(raw);
+    var o=JSON.parse(txt),inc=Array.isArray(o)?o:(o&&o.records);
+    if(!Array.isArray(inc))throw new Error("x");
+    var have={};records.forEach(function(r){have[r.id]=1;});
+    var add=0;
+    inc.forEach(function(r){
+      if(r&&r.id&&!have[r.id]&&typeof r.ts==="number"&&r.scores&&AXKEY.every(function(k){return typeof r.scores[k]==="number";})){
+        records.push({id:String(r.id),ts:r.ts,mode:(r.mode==="full"||r.mode==="official")?r.mode:"quick",scores:{EI:r.scores.EI,SN:r.scores.SN,TF:r.scores.TF,JP:r.scores.JP},detail:r.detail&&typeof r.detail==="object"?r.detail:null,type:typeOf(r.scores),note:String(r.note||""),dir:String(r.dir||"")});
+        have[r.id]=1;add++;
+      }
+    });
+    records.sort(function(x,y){return x.ts-y.ts;});persist();
+    S.importMsg=add?(add+"개의 기록을 가져왔어요. (이미 있던 기록 "+(inc.length-add)+"개는 건너뛰었어요)"):"새로 가져올 기록이 없어요. (이미 모두 들어 있어요)";
+  }catch(e){S.importMsg="형식이 올바르지 않아요. 백업 파일이나 코드를 그대로 사용해 주세요.";}
+  render();
+}
+document.addEventListener("change",function(ev){
+  var el=ev.target;
+  if(el&&el.id==="f-file"&&el.files&&el.files[0]){
+    var rd=new FileReader();
+    rd.onload=function(){importText(String(rd.result||""));};
+    rd.onerror=function(){S.importMsg="파일을 읽지 못했어요.";render();};
+    rd.readAsText(el.files[0]);
   }
 });
 render();
