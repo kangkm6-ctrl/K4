@@ -242,6 +242,64 @@ function popCard(type){
     '<h2 style="margin-top:14px">자주 거론되는 유명인</h2><div class="fam">'+(FAMOUS[type]||[]).map(function(n){return '<span class="chip">'+esc(n)+'</span>';}).join("")+'</div>'+
     '<div class="fine">※ 한국: 어세스타 발표 분포(2023.1 보도), 미국: MBTI Manual(1998) 추정치예요. 공식 검사 기준이라 이 앱의 간이 결과와는 차이가 있을 수 있어요. 유명인의 MBTI는 본인 공식 검사 결과가 아니라 대중적으로 많이 거론되는 비공식 추정이에요.</div></div>';
 }
+
+// ---- 방향 제시 데이터: [일할 때, 사람들과, 에너지 회복, [이번 주 실천 3가지]] ----
+var GUIDE={
+ ISTJ:["체크리스트와 기한을 정해 단계별로 끝낼 때 가장 빛나요.","약속과 근거를 분명히 하되, 감정 한마디를 먼저 건네 보세요.","정해진 루틴과 조용한 혼자 시간",["이번 주 끝낼 일 3개만 적고 순서대로 처리하기","익숙하지 않은 방식 하나를 15분만 시도하기","동료에게 고맙다는 말 먼저 건네기"]],
+ ISFJ:["맡은 일을 꼼꼼히 챙기되, 우선순위를 정해 과부하를 막으세요.","부탁을 받으면 '예'만 하지 말고 가능한 범위를 말해 보세요.","익숙한 공간에서의 휴식, 가까운 사람과의 조용한 시간",["남을 위한 일정 사이에 나만의 1시간 확보하기","거절할 일 한 가지를 정중히 거절하기","이번 주 잘한 일 3가지 적기"]],
+ INFJ:["의미 있는 일에 깊이 몰입하되, 범위를 좁혀서 시작하세요.","속마음을 짐작에 맡기지 말고 말로 한 번 꺼내 보세요.","혼자 걷기·글쓰기, 소수와의 깊은 대화",["이상 하나를 이번 주 실행 한 가지로 쪼개기","70% 상태에서 먼저 공유해 보기","잠들기 전 걱정 3줄 적고 덮기"]],
+ INTJ:["장기 목표를 세우고 단계별 지표로 점검하세요.","결론만 말하지 말고 이유와 배경도 함께 설명하세요.","방해받지 않는 집중 시간",["3개월 목표를 한 문장으로 쓰기","내 계획에 대한 반대 의견을 한 사람에게 묻기","주 1회 가벼운 대화 시간 잡기"]],
+ ISTP:["문제를 직접 만지며 해결하는 일에 강해요. 중간 공유를 습관으로 만드세요.","생각을 짧게라도 먼저 알려 주면 오해가 줄어요.","손으로 하는 취미, 혼자 움직이는 시간",["미뤄 둔 고장·정리 한 가지 해결하기","진행 상황을 한 줄로 주변에 알리기","3개월 뒤 하고 싶은 일 한 줄 적기"]],
+ ISFP:["내 속도와 방식을 존중받는 환경에서 빛나요.","불편한 점은 작게라도 바로 말해 쌓이지 않게 하세요.","자연, 음악, 혼자 하는 창작",["원하는 것 하나를 말로 표현하기","좋아하는 일에 30분 쓰기","마음에 걸리는 일 한 가지 정리하기"]],
+ INFP:["가치와 맞는 일을 고르고, 마감일을 정해 끝까지 가세요.","기대를 속으로만 두지 말고 구체적으로 부탁하세요.","혼자 쓰는 글, 음악, 조용한 몰입",["의미 있는 일 하나를 골라 끝낼 날짜 정하기","시작만 한 일 중 하나를 마무리하기","오늘의 감정을 한 줄로 기록하기"]],
+ INTP:["원리를 파고드는 분석에 강해요. 중간 결과물을 먼저 내놓으세요.","결론뿐 아니라 과정도 짧게 공유하세요.","혼자 탐구하는 시간",["연구 중인 주제의 70% 결과물 공유하기","결정 못 한 일 하나에 기한 정하기","주 1회 사람과 식사나 통화하기"]],
+ ESTP:["현장에서 빠르게 판단하고 실행하는 일에 강해요. 끝맺음 점검을 추가하세요.","속도를 조금 늦추고 상대의 반응을 확인해 보세요.","몸을 쓰는 활동, 사람들과 어울리는 시간",["큰 결정 전에 하루 두고 보기","이번 주 지출과 시간 사용 점검하기","실행한 일의 결과를 3줄로 돌아보기"]],
+ ESFP:["사람과 분위기를 살리는 일에 강해요. 꼭 해야 할 일 하나를 고정하세요.","즐거운 자리에서도 중요한 이야기는 따로 시간을 잡으세요.","사람 만나기, 몸 움직이기, 새로운 경험",["즐거운 일과 함께 필수 할 일 1개 고정하기","중요한 일정을 미리 캘린더에 적기","한 달 뒤를 위한 준비 한 가지 시작하기"]],
+ ENFP:["아이디어를 사람과 연결하는 일에 강해요. 동시에 진행하는 일을 줄이세요.","열정이 높을 때 한 약속은 일정에 적어 지키세요.","새로운 사람과 장소, 자유로운 대화",["진행 중인 일을 3개 이하로 정리하기","시작한 일 중 하나를 끝까지 마무리하기","떠오른 아이디어 중 하나만 실행하기"]],
+ ENTP:["새로운 해법을 만드는 일에 강해요. 실행 담당과 마감을 정해 두세요.","논쟁이 관계를 상하게 하지 않는지 한 번 살펴보세요.","토론, 새로운 정보, 가벼운 도전",["아이디어 하나를 끝까지 실행하기","결정한 내용을 문서로 남기기","반박 전에 상대 입장을 먼저 요약해 보기"]],
+ ESTJ:["계획과 기준을 세워 팀을 움직이는 일에 강해요. 의견 청취를 일정에 넣으세요.","지시하기 전에 상대 의견을 한 번 묻는 습관을 들이세요.","성과를 정리하는 시간, 규칙적인 운동",["결정 전에 다른 관점을 한 사람에게 묻기","팀원 한 명의 노력을 구체적으로 칭찬하기","일정 없는 여유 시간 한 번 확보하기"]],
+ ESFJ:["팀의 조화와 실무를 챙기는 일에 강해요. 내 기준도 함께 세우세요.","남의 기대와 내 기준을 나눠서 생각해 보세요.","가까운 사람과의 식사, 소소한 모임",["남의 기대와 내 기준을 나눠 적기","도움 요청을 한 번 해 보기","내가 만족한 일 한 가지 기록하기"]],
+ ENFJ:["사람의 성장을 돕는 일에 강해요. 돕는 시간의 상한을 정하세요.","상대가 원하는 도움인지 먼저 물어보세요.","혼자 정리하는 시간, 가까운 사람과의 대화",["돕는 일에 쓰는 시간 상한 정하기","내가 필요한 도움 하나를 요청하기","하루 15분 혼자 쉬는 시간 만들기"]],
+ ENTJ:["목표를 세우고 자원을 모아 추진하는 일에 강해요. 팀의 속도도 확인하세요.","결정한 뒤에는 팀의 부담과 의견을 묻는 시간을 두세요.","목표 달성 후의 휴식, 운동",["결정 후 팀의 부담이 어떤지 묻기","목표 하나를 덜어 내 우선순위 선명히 하기","성과 대신 사람 이야기를 하는 시간 만들기"]]
+};
+var BAL={
+ E:"에너지가 바깥으로 향해요. 결정 전에 혼자 정리하는 15분을 넣어 보세요.",
+ I:"에너지를 안으로 모아요. 일주일에 한두 번은 먼저 연락해 소통의 문을 열어 두세요.",
+ S:"현실 감각이 강점이에요. 가끔 '3년 뒤엔 어떻게 될까?' 같은 큰 그림 질문을 던져 보세요.",
+ N:"가능성을 보는 힘이 강점이에요. 아이디어마다 이번 주에 할 한 걸음을 붙이세요.",
+ T:"논리가 강점이에요. 결정 전에 '이 선택이 사람에게 미칠 영향'을 한 줄 점검하세요.",
+ F:"사람을 읽는 힘이 강점이에요. 중요한 결정에는 기준이 되는 숫자나 사실을 곁들이세요.",
+ J:"계획력이 강점이에요. 일정마다 여유 시간 10%를 비워 두세요.",
+ P:"유연성이 강점이에요. 중요한 일에는 결정 기한과 중간 점검일을 정하세요."
+};
+function guideCard(sc,type,prev){
+  var g=GUIDE[type];if(!g)return "";
+  var edges=0,strongest=null,sp=-1,weakest=null,wp=101,rows="";
+  AXKEY.forEach(function(k,a){
+    var lp=letterPct(sc,a),p=sc[k],other=lp[0]===AX[a][0]?AX[a][1]:AX[a][0],txt;
+    var spread=Math.abs(p-50)*2; // 0~100
+    if(isEdge(p)){edges++;txt="경계 구간이에요. "+AX[a][0]+"식과 "+AX[a][1]+"식을 모두 쓰는 상태라, 상황마다 어느 쪽이 도움 될지 의식적으로 고르세요.";}
+    else if(lp[1]>=70){txt=BAL[lp[0]];}
+    else{txt=lp[0]+" 쪽으로 기울어 있어요. 필요하면 "+other+"식 방법도 꺼내 쓸 수 있는 균형 잡힌 상태예요.";}
+    if(spread>sp){sp=spread;strongest=AX[a][0]+"/"+AX[a][1];}
+    if(spread<wp){wp=spread;weakest=AX[a][0]+"/"+AX[a][1];}
+    rows+='<li><b>'+AX[a][0]+'/'+AX[a][1]+' · '+lp[0]+' '+lp[1]+'%</b><br>'+esc(txt)+'</li>';
+  });
+  var stage=edges>=2?'아직 방향이 정해지는 중이에요. 결정을 서두르기보다 2~4주 더 지켜보며 기록해 보세요.':edges===1?'대부분 방향이 잡혀 있고 한 축만 유동적이에요. 유동적인 축은 상황에 맞춰 유연하게 쓰세요.':'방향이 뚜렷한 상태예요. 지금은 재고하기보다 실행에 힘을 싣기 좋은 때예요.';
+  var h='<div class="card"><h2>방향 제시</h2><div class="sub" style="margin-bottom:8px">가장 뚜렷한 축은 <b>'+esc(strongest)+'</b>, 가장 유동적인 축은 <b>'+esc(weakest)+'</b>이에요.<br>'+esc(stage)+'</div>';
+  h+='<h2 style="margin-top:14px">이번 주 실천 3가지</h2><ul class="plain">'+g[3].map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>';
+  h+='<h2 style="margin-top:14px">일할 때</h2><div class="sub">'+esc(g[0])+'</div>';
+  h+='<h2 style="margin-top:14px">사람들과</h2><div class="sub">'+esc(g[1])+'</div>';
+  h+='<h2 style="margin-top:14px">에너지 회복</h2><div class="sub">'+esc(g[2])+'</div>';
+  h+='<h2 style="margin-top:14px">축별 방향</h2><ul class="plain">'+rows+'</ul>';
+  if(prev){
+    var sh=[];
+    AXKEY.forEach(function(k,a){var d=sc[k]-prev.scores[k];if(Math.abs(d)>=10){var to=d>0?AX[a][0]:AX[a][1];sh.push('<li><b>'+AX[a][0]+'/'+AX[a][1]+' → '+to+' 쪽 '+Math.abs(d)+'점</b><br>'+esc(SHIFT[to])+'</li>');}});
+    if(sh.length)h+='<h2 style="margin-top:14px">지난 기록 대비 달라진 점</h2><ul class="plain">'+sh.join("")+'</ul>';
+  }
+  h+='<div class="fine">※ 자기 점검을 돕는 일반적인 제안이에요. 정답이 아니라 참고용으로 활용하세요.</div></div>';
+  return h;
+}
 var PROMPTS=[
  "이번 변화는 최근의 어떤 사건이나 환경 때문일까?",
  "지금 가장 많은 에너지를 쓰는 일이 내가 원하는 방향과 맞는가?",
@@ -348,7 +406,7 @@ function viewOfficialQuiz(){
 function viewResult(){
   var r=S.result,prev=records[records.length-1],t=TYPES[r.type];
   var h='<div class="card"><div class="sub" style="text-align:center">'+(r.mode==="official"?"공식 방식 결과":"오늘의 결과")+'</div><div class="type">'+esc(r.type)+'</div><div class="tname">'+esc(t[0])+'</div>'+axisBars(r.scores,r.detail)+'</div>';
-  h+=popCard(r.type);
+  h+=guideCard(r.scores,r.type,prev)+popCard(r.type);
   if(prev){
     var parts=[];
     AXKEY.forEach(function(k,a){var d=r.scores[k]-prev.scores[k];if(Math.abs(d)>=10)parts.push(AX[a][0]+"/"+AX[a][1]+" "+prev.scores[k]+"→"+r.scores[k]+" ("+(d>0?"+":"")+d+")");});
@@ -413,7 +471,7 @@ function viewDetail(){
     h+='</table><div class="fine">퍼센트는 각 축 첫 글자(E·S·T·J) 쪽 비율이에요.</div>';
   }else h+='<div class="sub">이 기록이 첫 기록이에요.</div>';
   h+='</div>';
-  h+=popCard(r.type);
+  h+=guideCard(r.scores,r.type,prev)+popCard(r.type);
   h+='<div class="card"><h2>이 유형의 모습</h2><ul class="plain"><li><b>강점</b> · '+esc(t[1])+'</li><li><b>주의</b> · '+esc(t[2])+'</li><li><b>방향 팁</b> · '+esc(t[3])+'</li></ul></div>';
   h+='<div class="card"><h2>내 메모</h2><label class="f">그때의 상황</label><textarea id="f-dnote" placeholder="이 결과에 영향을 준 일">'+esc(r.note||"")+'</textarea>'+
     '<label class="f">그때의 방향 한 줄</label><input type="text" id="f-ddir" value="'+esc(r.dir||"")+'" placeholder="예: 이번 달은 정리하고 하나만 끝낸다">'+
@@ -450,7 +508,7 @@ function viewDirection(){
   var n=records.length,last=records[n-1],prev=n>1?records[n-2]:null,t=TYPES[last.type];
   h+='<div class="card"><div class="sub">요즘의 나 · '+fmtFull(last.ts)+'</div><div class="type" style="font-size:38px">'+esc(last.type)+'</div><div class="tname">'+esc(t[0])+'</div>'+
      '<ul class="plain"><li><b>강점</b> · '+esc(t[1])+'</li><li><b>주의</b> · '+esc(t[2])+'</li><li><b>방향 팁</b> · '+esc(t[3])+'</li></ul></div>';
-  h+=popCard(last.type);
+  h+=guideCard(last.scores,last.type,null)+popCard(last.type);
   // 기본형
   h+='<div class="card"><h2>기본형 vs 요즘형</h2>';
   if(n>=3){
