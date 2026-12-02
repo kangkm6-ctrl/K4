@@ -2,692 +2,339 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MBTI 나침반</title>
-<link rel="icon" type="image/png" href="favicon-64.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MBTI 나침반">
-<meta name="theme-color" content="#5b48d0">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<style>
-:root{
-  --bg:#f6f5f1;--card:#fff;--ink:#1f2328;--sub:#667085;--line:#e4e2db;
-  --accent:#2f5bea;--accent-ink:#fff;--soft:#eaf0ff;--warn:#b45309;--warn-bg:#fff4e0;--danger:#c0392b;
-  --c1:#3b6cf0;--c2:#12a37f;--c3:#e08a00;--c4:#d9455f;
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#14161a;--card:#1d2026;--ink:#eceef2;--sub:#98a1b0;--line:#2c313a;
-  --accent:#6f90ff;--accent-ink:#0d1020;--soft:#222a42;--warn:#f2b66b;--warn-bg:#33281a;--danger:#ef7b6e;
-  --c1:#7a9bff;--c2:#3fd0a8;--c3:#f2b24a;--c4:#ff7d93;}
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55}
-#app{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(86px + env(safe-area-inset-bottom))}
-h1{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:40px;font-weight:800;letter-spacing:-.045em;line-height:1.15;margin:10px 2px 6px}
-h2{font-size:16px;margin:0 0 8px}
-.sub{color:var(--sub);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit;cursor:pointer;width:100%}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
-.btn.small{width:auto;padding:7px 12px;font-size:13px;border-radius:10px}
-.btn.danger{color:var(--danger)}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1}
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.tabbar button{flex:1;appearance:none;border:0;background:none;color:var(--sub);padding:10px 2px 9px;font-size:12px;font-family:inherit;cursor:pointer}
-.tabbar button b{display:block;font-size:18px;font-weight:400;line-height:1.1}
-.tabbar button.on{color:var(--accent);font-weight:700}
-.type{font-size:46px;font-weight:800;letter-spacing:4px;text-align:center;margin:4px 0 0}
-.tname{text-align:center;font-weight:600;margin-bottom:6px}
-.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--accent);margin-right:4px}
-.chip.warn{background:var(--warn-bg);color:var(--warn)}
-.axis{margin:12px 0}
-.axis .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
-.axis .lbl b{font-size:15px}
-.bar{position:relative;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:99px 0 0 99px}
-.bar u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--card);opacity:.9}
-.prog{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
-.prog i{display:block;height:100%;background:var(--accent)}
-.q{font-size:19px;font-weight:600;min-height:84px;margin:6px 0 14px}
-.opts{display:grid;gap:8px}
-textarea,input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit}
-textarea{min-height:70px;resize:vertical}
-label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
-.rec{border-top:1px solid var(--line);padding:12px 0}
-.rec:first-child{border-top:0}
-.rec .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.rec .t{font-weight:800;font-size:18px;letter-spacing:2px}
-.note{font-size:14px;margin-top:4px;white-space:pre-wrap;word-break:break-word}
-.dirline{font-size:14px;margin-top:4px;color:var(--accent);word-break:break-word}
-ul.plain{margin:6px 0 0;padding-left:18px}
-ul.plain li{margin:4px 0;font-size:14px}
-.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:6px}
-.legend span::before{content:"";display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle;background:var(--c)}
-.empty{text-align:center;color:var(--sub);padding:22px 8px;font-size:14px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;z-index:9}
-.warnbox{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
-.kv{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-top:1px dashed var(--line)}
-.kv:first-of-type{border-top:0}
-.pop{display:grid;gap:10px;margin-top:6px}
-.pop .r{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;font-size:13px}
-.pop .pb{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-.pop .pb i{display:block;height:100%;background:var(--accent);border-radius:99px}
-.pop b{font-size:15px}
-.fam{margin-top:6px}
-.fam .chip{margin:3px 4px 3px 0;font-size:13px;padding:3px 10px}
-.rec.tap{cursor:pointer}
-.rec .chev{color:var(--sub);font-size:20px;line-height:1}
-.dtbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
-.dtbl td,.dtbl th{padding:7px 4px;border-top:1px solid var(--line);text-align:left;font-weight:400}
-.dtbl th{color:var(--sub);font-size:12px;border-top:0}
-.up{color:var(--c2)}.down{color:var(--c4)}
-.fine{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5}
-</style>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가계부">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fff7f3">
+<title>우리 가계부</title>
+<link rel="apple-touch-icon" id="ic">
+<style> :root{--bg:#fff7f3;--card:#fff;--ink:#3a2f2b;--sub:#9a8a82;--pri:#ff7a59;--pri2:#ffe3d9;--exp:#e8553d;--inc:#2f8f6b;--line:#f1e4dd}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{font-size:19px;margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}body{padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}.wrap{max-width:none;margin:0;padding:0 6px}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}input,select{font:inherit;color:inherit}.mhead{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0 4px}.mhead b{font-size:20.4px;min-width:130px;text-align:center}.mhead button{font-size:24px;width:32px;height:32px;border-radius:16px;line-height:1;background:var(--card)}.sum{background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:0 2px 10px #0000000a}.sum .row{display:flex;justify-content:space-between;padding:2px 0;font-size:16.8px}.sum .row span:first-child{color:var(--sub)}.sum .big{font-size:24px;font-weight:800;padding-top:5px;margin-top:3px;border-top:1px dashed var(--line)}.inc{color:var(--inc)}.exp{color:var(--exp)}.bud{margin-top:6px}.bud .bar{height:7px;background:var(--pri2);border-radius:5px;overflow:hidden}.bud .bar i{display:block;height:100%;background:var(--pri);border-radius:5px}.bud .bar i.over{background:var(--exp)}.bud small{display:flex;justify-content:space-between;color:var(--sub);margin-top:3px;font-size:14.4px}.day{margin-top:7px}.dh{display:flex;justify-content:space-between;font-size:14.4px;color:var(--sub);padding:0 3px 2px}.it{position:relative;overflow:hidden;background:var(--card);border-radius:10px;margin-bottom:3px}.it .del{visibility:hidden;position:absolute;right:0;top:0;bottom:0;width:80px;background:var(--exp);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.it .in{position:relative;background:var(--card);display:flex;align-items:center;gap:8px;padding:5px 9px;transition:transform .2s}.ico{width:28px;height:28px;border-radius:14px;background:var(--pri2);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}.it .mid{flex:1;min-width:0}.it .mid b{display:block;font-size:16.8px;line-height:1.25;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .mid small{color:var(--sub);font-size:13.8px;line-height:1.25}.it .amt{font-weight:700;font-size:18px;white-space:nowrap}.empty{text-align:center;color:var(--sub);padding:24px 0;line-height:1.6}.btn{display:block;width:100%;padding:8px;border-radius:10px;background:var(--pri2);color:#c4452a;font-weight:700;margin-top:6px;text-align:center}.btn.p{background:var(--pri);color:#fff}.btn.g{background:var(--card);color:var(--sub)}.card{background:var(--card);border-radius:14px;padding:9px 12px;margin-top:7px;box-shadow:0 2px 10px #0000000a}.card h3{margin:0 0 5px;font-size:18px}.bar2{margin:5px 0}.bar2 .l{display:flex;justify-content:space-between;font-size:16.2px;margin-bottom:2px}.bar2 .t{height:9px;background:var(--pri2);border-radius:5px;overflow:hidden}.bar2 .t i{display:block;height:100%;background:var(--pri)}.trend{display:flex;align-items:flex-end;gap:8px;height:108px;padding-top:4px}.trend div{flex:1;text-align:center;font-size:13.2px;color:var(--sub);display:flex;flex-direction:column;justify-content:flex-end;height:100%}.trend i.f{background:#4a6fd8!important;border-radius:0}.trend i{display:block;background:var(--pri);border-radius:6px 6px 0 0;min-height:2px}.trend div.cur i{background:var(--exp)}.tabs{position:fixed;left:0;right:0;bottom:0;background:#fffffff0;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}.tabs button{flex:1;padding:6px 0 4px;font-size:19.8px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2}.tabs button span{font-size:32.4px}.tabs button.on{color:var(--pri);font-weight:700}.fab{position:fixed;left:50%;margin-left:-23px;bottom:calc(84px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:23px;background:var(--pri);color:#fff;font-size:33.6px;line-height:1;box-shadow:0 6px 16px #ff7a5977;z-index:6;display:flex;align-items:center;justify-content:center}.sheet-bg{position:fixed;inset:0;background:#0006;z-index:20;display:none}.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-radius:16px 16px 0 0;z-index:21;max-height:94vh;overflow:auto;padding:8px 8px calc(10px + env(safe-area-inset-bottom));display:none}.sheet.on,.sheet-bg.on{display:block}.seg{display:flex;background:var(--pri2);border-radius:10px;padding:2px;margin-bottom:4px}.seg button{flex:1;padding:6px;border-radius:10px;font-weight:700;color:#c4452a}.seg button.on{background:#fff;box-shadow:0 1px 4px #0002}.f{margin:6px 0 2px;font-size:14.4px;color:var(--sub)}.amtin{width:100%;font-size:31.2px;line-height:1.2;font-weight:800;border:0;border-bottom:2px solid var(--pri);background:transparent;padding:2px 2px;outline:0;text-align:right}.in2{width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;outline:0}.chips{display:flex;flex-wrap:wrap;gap:4px}.chips button{padding:4px 9px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:16.2px}.chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}.chk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16.8px}.chk input{width:20px;height:20px;accent-color:var(--pri)}.rr{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:16.8px}.rr:last-child{border:0}.rr small{color:var(--sub);display:block}.x{color:var(--exp);padding:6px 10px}.gseg{display:flex;background:var(--pri2);border-radius:10px;padding:2px;margin-bottom:6px}.gseg button{flex:1;padding:5px;border-radius:10px;font-weight:700;color:#c4452a}.gseg button.on{background:#fff;box-shadow:0 1px 4px #0002}.gc{display:flex;align-items:flex-end;gap:4px;height:105px;border-bottom:1px solid var(--line)}.gc .g{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%}.gc .g i{display:block;width:42%;max-width:14px;border-radius:4px 4px 0 0;min-height:1px}.gc .g i.a{background:var(--inc)}.gc .g i.b{background:var(--pri)}.gl{display:flex;gap:4px;font-size:13.2px;color:var(--sub);text-align:center;margin-top:4px}.gl span{flex:1}.gl span.cur{color:var(--exp);font-weight:800}.lg{display:flex;gap:14px;font-size:14.4px;color:var(--sub);margin-bottom:6px}.lg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}.cg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.cg .cd{background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 2px;line-height:1.2;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cg .cd.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}.inst{display:flex;align-items:center;gap:6px;margin-top:5px}.inst button,.inst .ib{padding:4px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:16.8px;display:flex;align-items:center;gap:4px}.inst .on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}.inst .ib input{width:3ch;border:0;border-bottom:1px solid var(--sub);background:transparent;text-align:center;font-size:19.2px;font-weight:700;outline:0;padding:0;color:inherit;border-radius:0}.inst .ib.on input{border-bottom-color:#fff}.cn{width:100%;min-width:0;padding:3px 2px;border-radius:8px;border:1px solid var(--pri);text-align:center;font-size:15.6px;outline:0;background:#fff}.chips .ip{border-color:var(--pri);color:#c4452a;background:var(--pri2)}.chips .ip.on{background:var(--pri);color:#fff}.lk{color:var(--pri);font-weight:700;font-size:15px;margin-left:8px;padding:2px 6px}.tg{color:var(--pri);font-weight:700}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#3a2f2bdd;color:#fff;padding:10px 16px;border-radius:20px;font-size:16.8px;z-index:30;display:none}textarea.in2{height:90px;font-size:14.4px}</style>
 </head>
 <body>
-<div id="app"></div>
-<nav class="tabbar" id="tabs"></nav>
+<div class="wrap" id="app"></div>
+<nav class="tabs" id="tabs">
+ <button data-t="list" class="on"><span>📒</span>내역</button>
+ <button data-t="stat"><span>📊</span>통계</button>
+ <button data-t="set"><span>⚙️</span>설정</button>
+ <button id="fab" aria-label="추가"><span>➕</span>추가</button>
+</nav>
+<div class="sheet-bg" id="bg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
 <script>
-"use strict";
-/* ---------- 데이터 정의 ---------- */
-// [첫 글자, 둘째 글자, 이름, 첫쪽 라벨, 둘째쪽 라벨]
-var AX=[["E","I","에너지 방향","외향","내향"],["S","N","정보 인식","현실","직관"],["T","F","판단 기준","사고","감정"],["J","P","생활 방식","계획","탐색"]];
-var AXKEY=["EI","SN","TF","JP"];
-var COLORS=["var(--c1)","var(--c2)","var(--c3)","var(--c4)"];
-
-// [축, 지지하는 글자, 문장, 빠른체크 포함]
-var RAW=[
- [0,"E","요즘 사람들과 어울리고 나면 오히려 에너지가 채워진다.",1],
- [1,"S","요즘 새로운 일을 할 때 구체적인 사실과 절차부터 확인한다.",1],
- [2,"T","요즘 결정할 때 감정보다 논리와 효율을 우선한다.",1],
- [3,"J","요즘 할 일을 미리 계획하고 그대로 진행해야 마음이 편하다.",1],
- [0,"I","요즘 혼자 있는 시간이 없으면 쉽게 지치고 예민해진다.",1],
- [1,"N","요즘 \"만약 이렇게 하면?\" 같은 가능성과 아이디어를 떠올리는 게 즐겁다.",1],
- [2,"F","요즘 결정이 사람들 마음에 미칠 영향이 먼저 마음에 걸린다.",1],
- [3,"P","요즘 상황을 보면서 그때그때 유연하게 움직이는 편이 더 낫다.",1],
- [0,"E","요즘 처음 보는 사람에게 먼저 말을 거는 게 어렵지 않다.",0],
- [1,"S","요즘 설명할 때 실제 사례와 숫자를 들어서 말하는 편이다.",0],
- [2,"T","요즘 의견이 다르면 감정보다 사실 관계부터 따지게 된다.",0],
- [3,"J","요즘 마감이 있으면 여유 있게 먼저 끝내 두는 편이다.",0],
- [0,"I","요즘 생각은 말로 꺼내기보다 혼자 곰곰이 정리하는 쪽이 편하다.",0],
- [1,"N","요즘 눈앞의 일보다 큰 그림과 앞으로의 흐름이 더 자주 신경 쓰인다.",0],
- [2,"F","요즘 상대가 힘들어 보이면 해결책보다 공감과 위로를 먼저 건넨다.",0],
- [3,"P","요즘 선택지를 열어 두고 결정을 미루는 일이 잦다.",0],
- [0,"E","요즘 약속과 모임이 많은 주간이 오히려 활기차다.",0],
- [1,"S","요즘 검증된 방법이 있으면 굳이 새로운 방식을 시도하지 않는다.",0],
- [2,"T","요즘 관계가 불편해지더라도 정확한 비판은 필요하다고 느낀다.",0],
- [3,"J","요즘 어수선한 상태가 신경 쓰여서 바로 정리하는 편이다.",0],
- [0,"I","요즘 넓은 모임보다 소수의 가까운 사람과 깊게 대화하는 쪽이 좋다.",0],
- [1,"N","요즘 일에서 패턴이나 숨은 의미를 찾으려 하는 편이다.",0],
- [2,"F","요즘 분위기와 조화를 깨지 않으려고 내 의견의 강도를 조절한다.",0],
- [3,"P","요즘 계획이 갑자기 바뀌어도 크게 스트레스받지 않는다.",0]
-];
-
-// ---- 공식 방식 검사: 양자택일 강제선택(상황) + 단어 쌍 ----
-// 각 항목: [첫 글자(E/S/T/J) 쪽 문장, 둘째 글자(I/N/F/P) 쪽 문장]
-var OFFQ=[
- [["모임에서 여러 사람과 두루 어울려 이야기한다","모임에서 한두 사람과 깊이 있게 이야기한다"],
-  ["쉬는 날에는 사람을 만나며 에너지를 얻는다","쉬는 날에는 혼자 보내며 에너지를 채운다"],
-  ["말을 하면서 생각이 정리된다","충분히 정리한 뒤에 말을 꺼낸다"],
-  ["처음 보는 사람과도 쉽게 대화를 시작한다","친해지기까지 시간이 걸리고 먼저 다가가기 어렵다"],
-  ["연락이 오면 바로 받고 바로 답한다","여유가 있을 때 생각하고 답한다"],
-  ["다양한 사람들을 폭넓게 알고 지낸다","소수의 가까운 사람과 깊게 지낸다"],
-  ["일단 행동하면서 생각하는 편이다","충분히 생각한 뒤에 행동하는 편이다"],
-  ["주목받는 자리가 편하다","눈에 띄지 않는 자리가 편하다"]],
- [["구체적인 사실과 경험을 믿는다","직관과 영감을 믿는다"],
-  ["지금 눈앞의 현실에 집중한다","앞으로의 가능성을 먼저 떠올린다"],
-  ["검증된 방법을 따르는 것이 안심된다","새로운 방법을 시도하는 것이 흥미롭다"],
-  ["설명할 때 순서대로 구체적으로 말한다","설명할 때 큰 흐름과 비유로 말한다"],
-  ["세부 사항을 잘 기억한다","전체적인 인상과 의미를 더 잘 기억한다"],
-  ["실용적이고 쓸모 있는 것이 좋다","독창적이고 상상력이 넘치는 것이 좋다"],
-  ["일에서는 정확성이 가장 중요하다","일에서는 새로운 아이디어가 가장 중요하다"],
-  ["말을 있는 그대로의 뜻으로 받아들인다","말 뒤에 숨은 뜻을 읽으려 한다"]],
- [["결정할 때 논리와 객관적 기준을 우선한다","결정할 때 사람의 감정과 가치를 우선한다"],
-  ["필요하면 솔직하게 지적하는 편이다","상대 기분을 살펴 부드럽게 말하는 편이다"],
-  ["무엇보다 공정함이 중요하다","무엇보다 배려와 조화가 중요하다"],
-  ["친구가 고민을 말하면 해결책을 같이 찾는다","친구가 고민을 말하면 먼저 공감해 준다"],
-  ["감정에 휘둘리지 않는다는 말을 듣는다","따뜻하다는 말을 듣는다"],
-  ["의견이 다르면 옳고 그름을 따져 본다","의견이 다르면 서로 마음이 상하지 않을 길을 찾는다"],
-  ["일을 평가할 때 결과와 효율을 본다","일을 평가할 때 노력과 의도도 함께 본다"],
-  ["원칙은 예외 없이 적용해야 한다","사정에 따라 원칙도 융통성 있게 적용할 수 있다"]],
- [["계획을 세우고 그대로 진행하는 것이 편하다","상황에 따라 유연하게 진행하는 것이 편하다"],
-  ["일은 마감 전에 미리 끝내 둔다","마감이 가까워질 때 집중력이 오른다"],
-  ["결정을 빨리 내리고 마무리 짓는 편이다","선택지를 열어 두고 더 알아본 뒤 결정한다"],
-  ["여행 전에 일정을 짜 둔다","여행은 발길 닿는 대로 다닌다"],
-  ["물건은 대체로 제자리에 정돈되어 있다","어질러져 있어도 어디 있는지는 안다"],
-  ["약속 시간보다 일찍 도착한다","약속 시간에 맞추거나 조금 늦기도 한다"],
-  ["갑작스러운 변경은 스트레스가 된다","갑작스러운 변경이 오히려 재미있다"],
-  ["할 일 목록을 만들어 하나씩 지운다","그때그때 떠오르는 일부터 한다"]]
-];
-var OFFW=[
- [["활발한","차분한"],["사교적인","조용한"],["대화","사색"],["어울림","혼자만의 시간"],["표현하다","간직하다"],["시끌벅적한","고요한"]],
- [["현실적인","상상력 있는"],["사실","가능성"],["구체적인","추상적인"],["실용적인","독창적인"],["경험","통찰"],["전통적인","혁신적인"]],
- [["냉철한","따뜻한"],["논리적인","공감하는"],["객관적인","인정 많은"],["공정한","자비로운"],["이성","감성"],["분석하는","헤아리는"]],
- [["계획적인","즉흥적인"],["체계적인","융통성 있는"],["확정된","열려 있는"],["정돈된","자유로운"],["준비하는","적응하는"],["결론","탐색"]]
-];
-function buildOfficial(){
-  var qs=[],ws=[],a,j,it;
-  for(j=0;j<8;j++)for(a=0;a<4;a++){it=OFFQ[a][j];qs.push({ax:a,kind:"q",t0:it[0],t1:it[1]});}
-  for(j=0;j<6;j++)for(a=0;a<4;a++){it=OFFW[a][j];ws.push({ax:a,kind:"w",t0:it[0],t1:it[1]});}
-  var all=qs.concat(ws);
-  all.forEach(function(x,i){x.flip=((i*7+3)%5)>=2;});
-  return all;
+(function(){
+const EC=[['생활비','💸'],['용돈','🧧'],['식비','🍚'],['외식','🍽️'],['카페·간식','☕'],['생활용품','🧴'],['교통','🚌'],['주거·관리비','🏠'],['인터넷·통신','📱'],['의료','💊'],['교육','📚'],['의류·미용','👗'],['문화·여가','🎬'],['기부·헌금','🙏'],['경조사','🎁'],['받을 돈','🤝'],['보험','🛡️'],['세금','🧾'],['기타','📦']];
+const MV=c=>c==='용돈',RC=c=>c==='받을 돈';
+const IC=[['월급','💰'],['용돈','🧧'],['부수입','✨'],['기타수입','📥']];
+const cards=()=>S.cards&&S.cards.length===5?S.cards:[1,2,3,4,5].map(i=>'카드'+i);
+const isCard=p=>/^c[1-5]$/.test(p||'')||p==='카드';
+const acAmt=()=>{const k=ymd(new Date()).slice(0,7);let a=0;(S.acm||[]).slice().sort((x,y)=>x.s<y.s?-1:1).forEach(e=>{if(e.s<=k)a=e.a});return a};
+const cts=()=>S.ct&&S.ct.length===5?S.ct:['c','c','c','c','c'];
+const isNC=p=>isCard(p)&&!/^c[1-5]$/.test(p||'')||/^c[1-5]$/.test(p||'')&&cts()[p[1]-1]!=='d';
+const pmo=k=>ymd(new Date(+k.slice(0,4),+k.slice(5)-2,1)).slice(0,7),nmo=k=>ymd(new Date(+k.slice(0,4),+k.slice(5),1)).slice(0,7);
+const px=m=>m<pmo(ymd(new Date()).slice(0,7))?[]:S.rec.filter(r=>r.t==='e'&&r.c!=='생활비'&&!(S.applied[m]||[]).includes(r.id)).flatMap(r=>gd(r,m).filter(d=>!S.tx.some(t=>t.ri===r.id&&t.d===d)).map(d=>({t:'e',c:r.c,a:r.i>1?Math.floor(r.a/r.i):r.a,p:r.p,d,r:1,pj:1})));
+const nm=x=>x.pn||(/^c[1-5]$/.test(x.p||'')?pname(x.p):'old'),tp=n=>{const i=cards().indexOf(n);return i>=0?cts()[i]:(S.ctn&&S.ctn[n])||'c'},NC=x=>isCard(x.p)&&(!/^c[1-5]$/.test(x.p||'')||tp(nm(x))!=='d');
+const outOf=(k,E)=>{let lv=0,fx=0,fa=0,fc=0,pj=0;const cm={},pk=pmo(k);E.concat(px(k),px(pk)).forEach(x=>{if(x.t!=='e'||dbx(x))return;const m=x.d.slice(0,7);if(m===pk&&NC(x)){const q=nm(x);cm[q]=(cm[q]||0)+x.a}if(m===k&&!NC(x)){if(x.c==='생활비')lv+=x.a;else if(x.r||x.ac)fx+=x.a}if(m===k&&x.c!=='생활비'&&(x.r||x.ac)){fa+=x.a;if(NC(x))fc+=x.a;if(x.pj)pj+=x.a}});const ov=(S.cb&&S.cb[k])||{};Object.keys(ov).forEach(q=>{if(!(q in cm))cm[q]=0});cards().forEach((n,i)=>{if(cts()[i]!=='d'&&!(n in cm))cm[n]=0});let cd=0;const ord=n=>{const i=cards().indexOf(n);return i<0?9:i},rows=Object.keys(cm).sort((a,b)=>ord(a)-ord(b)||(a<b?-1:1)).map(q=>{const ef=ov[q]!=null?ov[q]:cm[q];cd+=ef;return{q,ef,ed:ov[q]!=null}});return{lv,cd,fx,fa,fc,pj,rows,t:lv+cd}};
+const bkOf=(k,E)=>{let m=k;for(let n=0;n<=36;n++){if(S.bk&&S.bk[m]!=null){let v=S.bk[m];if(m===k)return[v,0];for(let c=m;c<k;c=nmo(c))v+=sums(monthTx(nmo(c))).i-outOf(c,E).t;return[v,1]}m=pmo(m)}return null};
+const dn=n=>{if(!n)return n;if(/동백전/.test(n)&&!(S.cic||{})[n])return /^🌺/.test(n)?n:'🌺 '+n;const ic=(S.cic||{})[n];return ic?ic+' '+n:cards().includes(n)?'💳 '+n:n};
+const pname=p=>{const m=/^c([1-5])$/.exec(p||'');return m?cards()[m[1]-1]:p};
+const gd=(r,k)=>{const f=r.f||'m',L=new Date(+k.slice(0,4),+k.slice(5),0).getDate(),sm=(r.s||'').slice(0,7);if(sm&&k<sm)return[];
+if(f==='y'){if(r.mo&&+k.slice(5)!==r.mo)return[];return[k+'-'+pad(Math.min(r.day,L))]}
+if(f==='w'){const o=[];for(let d=1;d<=L;d++){const ds=k+'-'+pad(d);if(new Date(ds+'T00:00:00').getDay()===r.wd&&(!r.s||ds>r.s))o.push(ds)}return o}
+return[k+'-'+pad(Math.min(r.day,L))]};
+const rlabel=r=>{const f=r.f||'m';return f==='w'?'매주 '+'일월화수목금토'[r.wd]+'요일':f==='y'?'매년 '+r.mo+'월 '+r.day+'일':'매월 '+r.day+'일'};
+const snap=p=>/^c[1-5]$/.test(p||'')?pname(p):undefined;
+const mig=()=>{let c=0;S.tx.forEach(x=>{if(x.t==='x'&&x.c==='동백전'&&x.k==='ch'){x.t='e';x.p='계좌';x.pn='계좌';c=1}});S.tx.concat(S.rec||[]).forEach(x=>{if(x.c==='통신'){x.c='인터넷·통신';c=1}if(x.c==='지출분류'){x.c='용돈';c=1}if(x.t==='i'&&x.c==='받을 돈'){x.t='e';x.p='계좌';c=1}});S.tx.forEach(x=>{if(!x.pn&&/^c[1-5]$/.test(x.p||'')){x.pn=pname(x.p);c=1}});Object.keys(S.cb||{}).forEach(k=>Object.keys(S.cb[k]).forEach(q=>{if(/^c[1-5]$/.test(q)){const n=pname(q);if(!(n in S.cb[k]))S.cb[k][n]=S.cb[k][q];delete S.cb[k][q];c=1}}));return c};
+const KEY='gagyebu_v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.tx)S={tx:[],rec:[],budget:0,applied:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 실패: 저장공간을 확인하세요')}};
+const $=s=>document.querySelector(s);
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const XC=[['계좌분류','🗂️'],['동백전','🌺']];
+const cat=(t,c)=>(t==='i'?IC:t==='x'?XC:EC).find(x=>x[0]===c)||XC.find(x=>x[0]===c)||['기타','📦'];
+const bal=a=>eff().reduce((q,x)=>q+(x.c===a&&x.k==='ch'&&(x.t==='x'||x.t==='e')?x.a:0)-((x.t==='e'&&x.k!=='ch'&&(x.p===a||x.pn===a))||(x.t==='i'&&x.k==='in'&&x.c===a)?x.a:0),0);
+const isDB=p=>(isCard(p)&&pname(p)==='동백전')||p==='동백전';
+const dbx=x=>x.t==='e'&&x.k!=='ch'&&(x.pn==='동백전'||x.p==='동백전'||x.p==='계좌분류'||x.pn==='계좌분류'||(isCard(x.p)&&pname(x.p)==='동백전'));
+const words=()=>{const o=[],h={};(S.mw||[]).concat(S.tx.slice().reverse().map(x=>x.m)).forEach(w=>{w=(w||'').trim();if(w&&!h[w]){h[w]=1;o.push(w)}});return o};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const VER='2026-11-15';
+const GK='gagyebu_gh';let G={};try{G=JSON.parse(localStorage.getItem(GK))||{}}catch(e){}
+const DEF={o:'kangkm6-ctrl',r:'gagyebu-backup'};
+const gsave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
+const b64=t=>btoa(unescape(encodeURIComponent(t))),unb64=t=>decodeURIComponent(escape(atob(t.replace(/\s/g,''))));
+const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h};
+const gurl=()=>`https://api.github.com/repos/${G.o}/${G.r}/contents/gagyebu-backup.json`;
+const ghd=()=>({'Authorization':'Bearer '+G.t,'Accept':'application/vnd.github+json'});
+function gstat(){const e=document.getElementById('ghst');if(!e)return;e.textContent=G.err?'⚠️ '+G.err:G.last?'✅ 마지막 백업: '+G.last:'아직 백업 전이에요';e.style.color=G.err?'#e8553d':''}
+let busy=0;
+async function ghBackup(manual){
+if(!G.o||!G.r||!G.t||busy)return;
+if(!manual&&!S.tx.length&&!S.rec.length)return;
+const data=JSON.stringify(S),h=hsh(data);
+if(!manual&&G.h===h)return;
+busy=1;
+try{
+const g=await fetch(gurl(),{headers:ghd(),cache:'no-store'});
+let sha;if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw g;
+const n=new Date(),ts=ymd(n)+' '+pad(n.getHours())+':'+pad(n.getMinutes());
+const p=await fetch(gurl(),{method:'PUT',headers:ghd(),body:JSON.stringify({message:'backup '+ts,content:b64(data),sha})});
+if(!p.ok)throw p;
+G.h=h;G.last=ts;G.err='';gsave();if(manual)toast('GitHub에 백업했어요');
+}catch(e){
+const c=e&&e.status;G.err=c===401?'토큰이 올바르지 않아요':c===403?'토큰 권한이 부족해요 (Contents 읽기/쓰기 필요)':c===404?'저장소를 찾을 수 없어요 (이름·토큰 권한 확인)':'네트워크 오류, 다음에 다시 시도해요';
+gsave();if(manual)toast('백업 실패');
 }
-function computeOfficial(qs,ans){
-  var cnt=[[0,0],[0,0],[0,0],[0,0]];
-  qs.forEach(function(q,k){cnt[q.ax][ans[k]]++;});
-  var sc={},det={};
-  for(var a=0;a<4;a++){var n=cnt[a][0]+cnt[a][1];sc[AXKEY[a]]=Math.round(cnt[a][0]/n*100);det[AXKEY[a]]=[cnt[a][0],cnt[a][1]];}
-  return {scores:sc,detail:det};
+busy=0;gstat();
 }
-function clarity(a,b){
-  var p=Math.round(Math.abs(a-b)/(a+b)*30);
-  return {p:p,lab:p<=5?"약함":p<=15?"보통":p<=25?"뚜렷":"매우 뚜렷"};
-}
-function modeName(m){return m==="official"?"공식형":m==="full"?"정밀":"빠른";}
-var OPTS=["전혀 아니다","아니다","보통이다","그렇다","매우 그렇다"];
-
-// 유형: [이름, 강점, 주의, 방향 팁]
-var TYPES={
- ISTJ:["신뢰의 관리자","꼼꼼하고 책임감 있게 약속을 지키며 일을 끝까지 책임진다.","검증된 방식에 머물러 변화에 방어적이 되기 쉽다.","검증된 틀 안에서 작은 실험 하나만 허용해 보자."],
- ISFJ:["든든한 수호자","성실하고 세심하게 주변을 챙기고 안정감을 준다.","내 몫을 뒤로 미루다 조용히 소진될 수 있다.","내가 필요한 것도 일정표에 먼저 적어 두자."],
- INFJ:["통찰하는 조언자","깊은 통찰과 가치로 방향을 제시하고 사람을 돕는다.","이상이 높아 완벽주의와 소진으로 이어질 수 있다.","이상을 이번 달 실행 한 가지로 잘라서 시작하자."],
- INTJ:["전략가","장기 구조를 설계하고 목표를 향해 체계적으로 움직인다.","사람의 감정과 현실의 변수를 계획에서 놓치기 쉽다.","계획 중간에 외부 의견을 듣는 점검 지점을 넣자."],
- ISTP:["침착한 해결사","상황을 냉정하게 파악하고 직접 손으로 문제를 푼다.","장기 계획과 감정 표현이 뒤로 밀리기 쉽다.","3개월 단위의 간단한 목표를 한 줄 적어 두자."],
- ISFP:["조용한 예술가","따뜻하고 유연하며 자기 가치에 충실하게 산다.","갈등을 피하다 정작 원하는 것을 말하지 못할 수 있다.","불편해도 원하는 것 하나는 말로 꺼내 보자."],
- INFP:["이상주의 탐색가","진정성과 의미를 중시하며 사람의 가능성을 믿는다.","시작은 많고 마무리가 약해지기 쉽다.","의미 있는 일 하나를 골라 끝낼 날짜를 정하자."],
- INTP:["분석가","원리를 파고들고 독창적인 해법을 만든다.","생각이 길어져 결론과 실행이 미뤄질 수 있다.","완성도 70%에서 먼저 내보내는 규칙을 세우자."],
- ESTP:["행동파 해결사","빠르게 판단하고 현장에서 기회를 잡는다.","즉흥에 치우쳐 장기 결과를 놓칠 수 있다.","큰 결정 전에는 하루 두고 보는 규칙을 두자."],
- ESFP:["활력의 분위기 메이커","현재를 즐기며 사람들에게 에너지를 준다.","계획과 재정·시간 관리가 즉흥에 밀리기 쉽다.","즐거움과 함께 해야 할 일 한 가지를 고정하자."],
- ENFP:["가능성의 탐험가","열정과 상상력으로 사람과 아이디어를 연결한다.","관심이 넓어 마무리가 흩어질 수 있다.","동시에 진행하는 일을 최대 세 개로 제한하자."],
- ENTP:["아이디어 발명가","논리와 호기심으로 새로운 길을 열고 토론을 즐긴다.","일관성이 약해지고 논쟁이 관계를 상하게 할 수 있다.","낸 아이디어 중 하나는 끝까지 실행해 보자."],
- ESTJ:["실행하는 관리자","질서를 세우고 사람과 일을 효율적으로 이끈다.","융통성과 경청이 부족해 보일 수 있다.","결정 전에 다른 관점을 한 번 묻는 습관을 들이자."],
- ESFJ:["협력의 조율자","관계를 살피며 팀이 잘 돌아가게 돕는다.","타인의 평가에 민감해져 자기 기준이 흔들릴 수 있다.","남의 기대와 내 기준을 나눠서 적어 보자."],
- ENFJ:["이끄는 멘토","사람의 성장을 돕고 공동의 목표로 모은다.","과하게 책임지다 자기 필요를 놓칠 수 있다.","돕는 일에 쓰는 시간 상한을 정하자."],
- ENTJ:["목표 지휘관","목표를 세우고 자원을 모아 강하게 추진한다.","속도에 사람의 속도를 놓칠 수 있다.","결정 후 팀의 부담을 묻는 시간을 따로 두자."]
-};
-var SHIFT={
- E:"사람과 바깥 활동 쪽으로 에너지가 향하는 시기예요. 새 만남과 대화에서 방향의 힌트를 얻기 좋지만, 쉬는 시간도 따로 확보하세요.",
- I:"에너지를 안으로 모으는 시기예요. 혼자 생각을 정리하기에 좋지만, 믿는 사람 한두 명과는 대화를 이어 가세요.",
- S:"현실과 디테일에 초점이 맞춰진 시기예요. 당장 할 수 있는 행동에 강하니, 큰 그림도 한 번은 점검해 보세요.",
- N:"가능성과 미래에 초점이 맞춰진 시기예요. 아이디어 중 하나를 골라 작게 실행해서 현실에 닿게 해 보세요.",
- T:"논리와 기준으로 판단하는 시기예요. 결정이 선명해지는 대신, 사람에게 미칠 영향도 한 번 점검하세요.",
- F:"사람과 가치를 중심으로 판단하는 시기예요. 의미 있는 선택을 하되, 기준이 되는 숫자 하나를 곁들이면 덜 흔들려요.",
- J:"계획과 마무리를 중시하는 시기예요. 추진력은 좋으니, 일정에 여유를 일부러 남겨 두세요.",
- P:"유연하게 탐색하는 시기예요. 선택지를 넓히기에 좋지만, 결정 기한을 정해 두세요."
-};
-
-// 유형별 인구 비율(%)
-// 한국: 어세스타(한국 MBTI 공식 보급기관) 발표, 2023.1 보도 / 미국: MBTI Manual (1998)
-var KR={ISTJ:12.8,ESTJ:12.4,ENFP:9.7,ISFJ:8.3,ESFJ:8.2,ESFP:7.2,INFP:6.7,ISFP:6.5,ESTP:4.2,ISTP:4.1,ENTP:3.6,ENTJ:3.5,ENFJ:3.3,INTJ:3.3,INTP:3.2,INFJ:2.9};
-var US={ISFJ:13.8,ESFJ:12.3,ISTJ:11.6,ISFP:8.8,ESTJ:8.7,ESFP:8.5,ENFP:8.1,ISTP:5.4,INFP:4.4,ESTP:4.3,INTP:3.3,ENTP:3.2,ENFJ:2.5,INTJ:2.1,ENTJ:1.8,INFJ:1.5};
-// 자주 거론되는 유명인 (공식 검사 결과가 아닌 비공식 추정)
-var FAMOUS={
- ISTJ:["워런 버핏","앙겔라 메르켈"],ISFJ:["마더 테레사","엘리자베스 2세"],INFJ:["마틴 루터 킹","넬슨 만델라"],INTJ:["일론 머스크","니콜라 테슬라"],
- ISTP:["마이클 조던","브루스 리"],ISFP:["마이클 잭슨","빈센트 반 고흐"],INFP:["윌리엄 셰익스피어","존 레논"],INTP:["알베르트 아인슈타인","빌 게이츠"],
- ESTP:["어니스트 헤밍웨이","마돈나"],ESFP:["엘비스 프레슬리","마릴린 먼로"],ENFP:["로빈 윌리엄스","월트 디즈니"],ENTP:["토머스 에디슨","마크 트웨인"],
- ESTJ:["헨리 포드","고든 램지"],ESFJ:["테일러 스위프트","휴 잭맨"],ENFJ:["오프라 윈프리","모건 프리먼"],ENTJ:["스티브 잡스","나폴레옹"]
-};
-function rankOf(tbl,type){var c=1;Object.keys(tbl).forEach(function(k){if(tbl[k]>tbl[type])c++;});return c;}
-function popCard(type){
-  var kr=KR[type],us=US[type];if(kr==null)return "";
-  var lab=kr>=8?"흔한 편":kr>=4?"보통":"드문 편";
-  var row=function(nm,v,rk){return '<div class="r"><span>'+nm+'</span><div class="pb"><i style="width:'+Math.min(100,v/14*100).toFixed(0)+'%"></i></div><span><b>'+v.toFixed(1)+'%</b> · '+rk+'위</span></div>';};
-  return '<div class="card"><h2>전체 인구 중 이 성향은?</h2>'+
-    '<div class="sub">한국인 100명 중 약 <b>'+Math.round(kr)+'명</b>이 '+esc(type)+'예요. <span class="chip">'+lab+'</span></div>'+
-    '<div class="pop">'+row("한국",kr,rankOf(KR,type))+row("미국",us,rankOf(US,type))+'</div>'+
-    '<h2 style="margin-top:14px">자주 거론되는 유명인</h2><div class="fam">'+(FAMOUS[type]||[]).map(function(n){return '<span class="chip">'+esc(n)+'</span>';}).join("")+'</div>'+
-    '<div class="fine">※ 한국: 어세스타 발표 분포(2023.1 보도), 미국: MBTI Manual(1998) 추정치예요. 공식 검사 기준이라 이 앱의 간이 결과와는 차이가 있을 수 있어요. 유명인의 MBTI는 본인 공식 검사 결과가 아니라 대중적으로 많이 거론되는 비공식 추정이에요.</div></div>';
-}
-
-// ---- 방향 제시 데이터: [일할 때, 사람들과, 에너지 회복, [이번 주 실천 3가지]] ----
-var GUIDE={
- ISTJ:["체크리스트와 기한을 정해 단계별로 끝낼 때 가장 빛나요.","약속과 근거를 분명히 하되, 감정 한마디를 먼저 건네 보세요.","정해진 루틴과 조용한 혼자 시간",["이번 주 끝낼 일 3개만 적고 순서대로 처리하기","익숙하지 않은 방식 하나를 15분만 시도하기","동료에게 고맙다는 말 먼저 건네기"]],
- ISFJ:["맡은 일을 꼼꼼히 챙기되, 우선순위를 정해 과부하를 막으세요.","부탁을 받으면 '예'만 하지 말고 가능한 범위를 말해 보세요.","익숙한 공간에서의 휴식, 가까운 사람과의 조용한 시간",["남을 위한 일정 사이에 나만의 1시간 확보하기","거절할 일 한 가지를 정중히 거절하기","이번 주 잘한 일 3가지 적기"]],
- INFJ:["의미 있는 일에 깊이 몰입하되, 범위를 좁혀서 시작하세요.","속마음을 짐작에 맡기지 말고 말로 한 번 꺼내 보세요.","혼자 걷기·글쓰기, 소수와의 깊은 대화",["이상 하나를 이번 주 실행 한 가지로 쪼개기","70% 상태에서 먼저 공유해 보기","잠들기 전 걱정 3줄 적고 덮기"]],
- INTJ:["장기 목표를 세우고 단계별 지표로 점검하세요.","결론만 말하지 말고 이유와 배경도 함께 설명하세요.","방해받지 않는 집중 시간",["3개월 목표를 한 문장으로 쓰기","내 계획에 대한 반대 의견을 한 사람에게 묻기","주 1회 가벼운 대화 시간 잡기"]],
- ISTP:["문제를 직접 만지며 해결하는 일에 강해요. 중간 공유를 습관으로 만드세요.","생각을 짧게라도 먼저 알려 주면 오해가 줄어요.","손으로 하는 취미, 혼자 움직이는 시간",["미뤄 둔 고장·정리 한 가지 해결하기","진행 상황을 한 줄로 주변에 알리기","3개월 뒤 하고 싶은 일 한 줄 적기"]],
- ISFP:["내 속도와 방식을 존중받는 환경에서 빛나요.","불편한 점은 작게라도 바로 말해 쌓이지 않게 하세요.","자연, 음악, 혼자 하는 창작",["원하는 것 하나를 말로 표현하기","좋아하는 일에 30분 쓰기","마음에 걸리는 일 한 가지 정리하기"]],
- INFP:["가치와 맞는 일을 고르고, 마감일을 정해 끝까지 가세요.","기대를 속으로만 두지 말고 구체적으로 부탁하세요.","혼자 쓰는 글, 음악, 조용한 몰입",["의미 있는 일 하나를 골라 끝낼 날짜 정하기","시작만 한 일 중 하나를 마무리하기","오늘의 감정을 한 줄로 기록하기"]],
- INTP:["원리를 파고드는 분석에 강해요. 중간 결과물을 먼저 내놓으세요.","결론뿐 아니라 과정도 짧게 공유하세요.","혼자 탐구하는 시간",["연구 중인 주제의 70% 결과물 공유하기","결정 못 한 일 하나에 기한 정하기","주 1회 사람과 식사나 통화하기"]],
- ESTP:["현장에서 빠르게 판단하고 실행하는 일에 강해요. 끝맺음 점검을 추가하세요.","속도를 조금 늦추고 상대의 반응을 확인해 보세요.","몸을 쓰는 활동, 사람들과 어울리는 시간",["큰 결정 전에 하루 두고 보기","이번 주 지출과 시간 사용 점검하기","실행한 일의 결과를 3줄로 돌아보기"]],
- ESFP:["사람과 분위기를 살리는 일에 강해요. 꼭 해야 할 일 하나를 고정하세요.","즐거운 자리에서도 중요한 이야기는 따로 시간을 잡으세요.","사람 만나기, 몸 움직이기, 새로운 경험",["즐거운 일과 함께 필수 할 일 1개 고정하기","중요한 일정을 미리 캘린더에 적기","한 달 뒤를 위한 준비 한 가지 시작하기"]],
- ENFP:["아이디어를 사람과 연결하는 일에 강해요. 동시에 진행하는 일을 줄이세요.","열정이 높을 때 한 약속은 일정에 적어 지키세요.","새로운 사람과 장소, 자유로운 대화",["진행 중인 일을 3개 이하로 정리하기","시작한 일 중 하나를 끝까지 마무리하기","떠오른 아이디어 중 하나만 실행하기"]],
- ENTP:["새로운 해법을 만드는 일에 강해요. 실행 담당과 마감을 정해 두세요.","논쟁이 관계를 상하게 하지 않는지 한 번 살펴보세요.","토론, 새로운 정보, 가벼운 도전",["아이디어 하나를 끝까지 실행하기","결정한 내용을 문서로 남기기","반박 전에 상대 입장을 먼저 요약해 보기"]],
- ESTJ:["계획과 기준을 세워 팀을 움직이는 일에 강해요. 의견 청취를 일정에 넣으세요.","지시하기 전에 상대 의견을 한 번 묻는 습관을 들이세요.","성과를 정리하는 시간, 규칙적인 운동",["결정 전에 다른 관점을 한 사람에게 묻기","팀원 한 명의 노력을 구체적으로 칭찬하기","일정 없는 여유 시간 한 번 확보하기"]],
- ESFJ:["팀의 조화와 실무를 챙기는 일에 강해요. 내 기준도 함께 세우세요.","남의 기대와 내 기준을 나눠서 생각해 보세요.","가까운 사람과의 식사, 소소한 모임",["남의 기대와 내 기준을 나눠 적기","도움 요청을 한 번 해 보기","내가 만족한 일 한 가지 기록하기"]],
- ENFJ:["사람의 성장을 돕는 일에 강해요. 돕는 시간의 상한을 정하세요.","상대가 원하는 도움인지 먼저 물어보세요.","혼자 정리하는 시간, 가까운 사람과의 대화",["돕는 일에 쓰는 시간 상한 정하기","내가 필요한 도움 하나를 요청하기","하루 15분 혼자 쉬는 시간 만들기"]],
- ENTJ:["목표를 세우고 자원을 모아 추진하는 일에 강해요. 팀의 속도도 확인하세요.","결정한 뒤에는 팀의 부담과 의견을 묻는 시간을 두세요.","목표 달성 후의 휴식, 운동",["결정 후 팀의 부담이 어떤지 묻기","목표 하나를 덜어 내 우선순위 선명히 하기","성과 대신 사람 이야기를 하는 시간 만들기"]]
-};
-var BAL={
- E:"에너지가 바깥으로 향해요. 결정 전에 혼자 정리하는 15분을 넣어 보세요.",
- I:"에너지를 안으로 모아요. 일주일에 한두 번은 먼저 연락해 소통의 문을 열어 두세요.",
- S:"현실 감각이 강점이에요. 가끔 '3년 뒤엔 어떻게 될까?' 같은 큰 그림 질문을 던져 보세요.",
- N:"가능성을 보는 힘이 강점이에요. 아이디어마다 이번 주에 할 한 걸음을 붙이세요.",
- T:"논리가 강점이에요. 결정 전에 '이 선택이 사람에게 미칠 영향'을 한 줄 점검하세요.",
- F:"사람을 읽는 힘이 강점이에요. 중요한 결정에는 기준이 되는 숫자나 사실을 곁들이세요.",
- J:"계획력이 강점이에요. 일정마다 여유 시간 10%를 비워 두세요.",
- P:"유연성이 강점이에요. 중요한 일에는 결정 기한과 중간 점검일을 정하세요."
-};
-function guideCard(sc,type,prev){
-  var g=GUIDE[type];if(!g)return "";
-  var edges=0,strongest=null,sp=-1,weakest=null,wp=101,rows="";
-  AXKEY.forEach(function(k,a){
-    var lp=letterPct(sc,a),p=sc[k],other=lp[0]===AX[a][0]?AX[a][1]:AX[a][0],txt;
-    var spread=Math.abs(p-50)*2; // 0~100
-    if(isEdge(p)){edges++;txt="경계 구간이에요. "+AX[a][0]+"식과 "+AX[a][1]+"식을 모두 쓰는 상태라, 상황마다 어느 쪽이 도움 될지 의식적으로 고르세요.";}
-    else if(lp[1]>=70){txt=BAL[lp[0]];}
-    else{txt=lp[0]+" 쪽으로 기울어 있어요. 필요하면 "+other+"식 방법도 꺼내 쓸 수 있는 균형 잡힌 상태예요.";}
-    if(spread>sp){sp=spread;strongest=AX[a][0]+"/"+AX[a][1];}
-    if(spread<wp){wp=spread;weakest=AX[a][0]+"/"+AX[a][1];}
-    rows+='<li><b>'+AX[a][0]+'/'+AX[a][1]+' · '+lp[0]+' '+lp[1]+'%</b><br>'+esc(txt)+'</li>';
-  });
-  var stage=edges>=2?'아직 방향이 정해지는 중이에요. 결정을 서두르기보다 2~4주 더 지켜보며 기록해 보세요.':edges===1?'대부분 방향이 잡혀 있고 한 축만 유동적이에요. 유동적인 축은 상황에 맞춰 유연하게 쓰세요.':'방향이 뚜렷한 상태예요. 지금은 재고하기보다 실행에 힘을 싣기 좋은 때예요.';
-  var h='<div class="card"><h2>방향 제시</h2><div class="sub" style="margin-bottom:8px">가장 뚜렷한 축은 <b>'+esc(strongest)+'</b>, 가장 유동적인 축은 <b>'+esc(weakest)+'</b>이에요.<br>'+esc(stage)+'</div>';
-  h+='<h2 style="margin-top:14px">이번 주 실천 3가지</h2><ul class="plain">'+g[3].map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>';
-  h+='<h2 style="margin-top:14px">일할 때</h2><div class="sub">'+esc(g[0])+'</div>';
-  h+='<h2 style="margin-top:14px">사람들과</h2><div class="sub">'+esc(g[1])+'</div>';
-  h+='<h2 style="margin-top:14px">에너지 회복</h2><div class="sub">'+esc(g[2])+'</div>';
-  h+='<h2 style="margin-top:14px">축별 방향</h2><ul class="plain">'+rows+'</ul>';
-  if(prev){
-    var sh=[];
-    AXKEY.forEach(function(k,a){var d=sc[k]-prev.scores[k];if(Math.abs(d)>=10){var to=d>0?AX[a][0]:AX[a][1];sh.push('<li><b>'+AX[a][0]+'/'+AX[a][1]+' → '+to+' 쪽 '+Math.abs(d)+'점</b><br>'+esc(SHIFT[to])+'</li>');}});
-    if(sh.length)h+='<h2 style="margin-top:14px">지난 기록 대비 달라진 점</h2><ul class="plain">'+sh.join("")+'</ul>';
-  }
-  h+='<div class="fine">※ 자기 점검을 돕는 일반적인 제안이에요. 정답이 아니라 참고용으로 활용하세요.</div></div>';
-  return h;
-}
-var PROMPTS=[
- "이번 변화는 최근의 어떤 사건이나 환경 때문일까?",
- "지금 가장 많은 에너지를 쓰는 일이 내가 원하는 방향과 맞는가?",
- "이 상태는 일시적인가, 몇 달째 이어지고 있는가?",
- "이번 달에 방향을 위해 바꿀 한 가지는 무엇인가?"
-];
-
-/* ---------- 저장소 ---------- */
-var KEY="mbti-compass-v1";
-var mem=[];var storageOK=true;
-function load(){
-  try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.records))return o.records;}}catch(e){storageOK=false;}
-  return mem;
-}
-function persist(){
-  mem=records;meta.mod=Date.now();saveMeta();
-  try{localStorage.setItem(KEY,JSON.stringify({v:1,records:records}));storageOK=true;}catch(e){storageOK=false;}
-}
-var META="mbti-compass-meta-v1";
-function loadMeta(){try{return JSON.parse(localStorage.getItem(META))||{};}catch(e){return {};}}
-function saveMeta(){try{localStorage.setItem(META,JSON.stringify(meta));}catch(e){}}
-var meta=loadMeta();
-try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
-var records=load();
-records.sort(function(a,b){return a.ts-b.ts;});
-
-/* ---------- 상태 ---------- */
-var S={detail:null,tab:"check",quiz:null,result:null,confirmDel:null,toast:"",importMsg:""};
-
-/* ---------- 계산 ---------- */
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function questionsFor(mode){return RAW.map(function(q,i){return{i:i,ax:q[0],pole:q[1],text:q[2],quick:q[3]};}).filter(function(q){return mode==="full"||q.quick;});}
-function compute(qs,ans){
-  var tot=[0,0,0,0],n=[0,0,0,0];
-  qs.forEach(function(q,k){
-    var s=ans[k]-3;var first=AX[q.ax][0];
-    tot[q.ax]+=(q.pole===first?s:-s);n[q.ax]++;
-  });
-  var sc={};
-  for(var a=0;a<4;a++){sc[AXKEY[a]]=Math.round(50+50*tot[a]/(2*n[a]));}
-  return sc;
-}
-function typeOf(sc){return AXKEY.map(function(k,a){return sc[k]>50?AX[a][0]:AX[a][1];}).join("");}
-function isEdge(p){return p>=42&&p<=58;}
-function letterPct(sc,a){var p=sc[AXKEY[a]];return p>50?[AX[a][0],p]:[AX[a][1],100-p];}
-function fmtDate(ts){var d=new Date(ts);return (d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
-function fmtFull(ts){var d=new Date(ts);return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate();}
-
-/* ---------- 뷰 ---------- */
-function axisBars(sc,det){
-  return AXKEY.map(function(k,a){
-    var p=sc[k],lp=letterPct(sc,a);
-    var edge=isEdge(p)?'<span class="chip warn">경계</span>':"";
-    var dt="";if(det&&det[k]){var cl=clarity(det[k][0],det[k][1]);dt='<div class="fine" style="margin-top:3px">'+AX[a][0]+' '+det[k][0]+' : '+det[k][1]+' '+AX[a][1]+' · 선호 명확도 '+cl.p+' ('+cl.lab+')</div>';}
-    return '<div class="axis"><div class="lbl"><span><b>'+AX[a][0]+'</b> '+AX[a][3]+' '+p+'%</span><span>'+edge+AX[a][4]+' '+(100-p)+'% <b>'+AX[a][1]+'</b></span></div>'+
-      '<div class="bar"><i style="width:'+p+'%"></i><u></u></div>'+dt+'</div>';
-  }).join("");
-}
-function viewCheck(){
-  if(S.quiz)return viewQuiz();
-  if(S.result)return viewResult();
-  var last=records[records.length-1];
-  var h='<h1>MBTI 나침반</h1><div class="sub">요즘의 나를 가볍게 확인하고, 변화를 기록해서 방향을 잡아요.</div>';
-  if(!storageOK)h+='<div class="warnbox">이 브라우저에서는 저장이 유지되지 않을 수 있어요. [백업] 탭에서 기록을 복사해 두세요.</div>';
-  if(needBackup())h+='<div class="warnbox">백업하지 않은 기록이 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 <a href="#" data-a="tab" data-t="backup" style="color:inherit;font-weight:700">백업</a>해 두세요.</div>';
-  if(last){
-    h+='<div class="card"><div class="sub">가장 최근 기록 · '+fmtFull(last.ts)+'</div><div class="type">'+esc(last.type)+'</div><div class="tname">'+esc((TYPES[last.type]||[""])[0])+'</div>'+
-       (last.dir?'<div class="dirline">방향: '+esc(last.dir)+'</div>':'')+'</div>';
-  }
-  h+='<div class="card"><h2>공식 방식 검사</h2><div class="sub" style="margin-bottom:10px">실제 MBTI처럼 두 문장 중 더 자연스러운 쪽을 고르는 <b>양자택일 56문항</b>(상황 32 + 단어 24)이에요. 결과에는 축별 선호 명확도(1~30)가 함께 나와요. "평소의 나"를 기준으로 답하세요.</div><button class="btn primary" data-a="start" data-m="official">공식 방식으로 시작 · 약 10분</button></div>';
-  h+='<div class="card"><h2>간편 체크</h2><div class="sub" style="margin-bottom:10px">모든 문장은 "평소"가 아니라 <b>최근 한두 달</b>의 나를 기준으로 답하세요.</div>'+
-     '<div class="row"><button class="btn" data-a="start" data-m="quick">빠른 체크<br><span style="font-weight:400;font-size:12px">8문항 · 약 1분</span></button>'+
-     '<button class="btn" data-a="start" data-m="full">정밀 체크<br><span style="font-weight:400;font-size:12px">24문항 · 약 3분</span></button></div></div>';
-  h+='<div class="sub" style="padding:2px 4px">문항은 공식 검사 문항이 아니라 같은 방식으로 새로 만든 것이라 공식 MBTI 검사(한국은 어세스타 등 인증 기관)와 결과가 다를 수 있어요. 자기 점검용 도구로 활용하세요. 점수가 50% 근처인 축은 상황에 따라 글자가 바뀌는 게 자연스러워요.</div>';
-  return h;
-}
-function viewQuiz(){
-  var z=S.quiz,qs=z.qs,k=z.k,q=qs[k];
-  if(z.mode==="official")return viewOfficialQuiz();
-  var h='<div class="prog"><i style="width:'+Math.round(k/qs.length*100)+'%"></i></div>'+
-    '<div class="sub">'+(k+1)+' / '+qs.length+' · '+(z.mode==="full"?"정밀":"빠른")+' 체크</div>'+
-    '<div class="card"><div class="q">'+esc(q.text)+'</div><div class="opts">';
-  OPTS.forEach(function(o,i){
-    var on=z.ans[k]===i+1;
-    h+='<button class="btn'+(on?' primary':'')+'" data-a="ans" data-v="'+(i+1)+'">'+o+'</button>';
-  });
-  h+='</div></div><div class="row"><button class="btn small" data-a="back">'+(k===0?"취소":"이전")+'</button></div>';
-  return h;
-}
-function viewOfficialQuiz(){
-  var z=S.quiz,k=z.k,q=z.qs[k];
-  var opts=[[0,q.t0],[1,q.t1]];if(q.flip)opts.reverse();
-  var part=q.kind==="q"?"1부 · 상황 선택":"2부 · 단어 선택";
-  var guide=q.kind==="q"?"평소 더 자연스럽게 느껴지는 쪽을 고르세요.":"뜻이 더 마음에 와닿는 단어를 고르세요.";
-  var h='<div class="prog"><i style="width:'+Math.round(k/z.qs.length*100)+'%"></i></div><div class="sub">'+(k+1)+' / '+z.qs.length+' · '+part+'</div>'+
-    '<div class="card"><div class="sub" style="margin-bottom:12px">'+guide+'</div><div class="opts">';
-  opts.forEach(function(o){
-    var on=z.ans[k]===o[0];
-    h+='<button class="btn'+(on?' primary':'')+'" style="padding:'+(q.kind==="q"?'16px':'22px')+' 14px;font-size:'+(q.kind==="q"?'16px':'20px')+';text-align:'+(q.kind==="q"?'left':'center')+'" data-a="ans" data-v="'+o[0]+'">'+esc(o[1])+'</button>';
-  });
-  h+='</div></div><div class="row"><button class="btn small" data-a="back">'+(k===0?"취소":"이전")+'</button></div>';
-  return h;
-}
-function viewResult(){
-  var r=S.result,prev=records[records.length-1],t=TYPES[r.type];
-  var h='<div class="card"><div class="sub" style="text-align:center">'+(r.mode==="official"?"공식 방식 결과":"오늘의 결과")+'</div><div class="type">'+esc(r.type)+'</div><div class="tname">'+esc(t[0])+'</div>'+axisBars(r.scores,r.detail)+'</div>';
-  h+=guideCard(r.scores,r.type,prev)+popCard(r.type);
-  if(prev){
-    var parts=[];
-    AXKEY.forEach(function(k,a){var d=r.scores[k]-prev.scores[k];if(Math.abs(d)>=10)parts.push(AX[a][0]+"/"+AX[a][1]+" "+prev.scores[k]+"→"+r.scores[k]+" ("+(d>0?"+":"")+d+")");});
-    h+='<div class="card"><h2>지난 기록 대비</h2><div class="sub">지난번 <b>'+esc(prev.type)+'</b> → 지금 <b>'+esc(r.type)+'</b></div>'+
-       (parts.length?'<ul class="plain">'+parts.map(function(p){return '<li>'+esc(p)+'</li>';}).join("")+'</ul><div class="sub" style="margin-top:6px">(각 축 첫 글자 쪽 %, 10점 이상 변한 축만 표시)</div>':'<div class="sub">큰 변화는 없어요.</div>')+'</div>';
-  }
-  h+='<div class="card"><h2>이 유형의 요즘 모습</h2><ul class="plain"><li><b>강점</b> · '+esc(t[1])+'</li><li><b>주의</b> · '+esc(t[2])+'</li></ul></div>';
-  h+='<div class="card"><h2>기록 남기기</h2><label class="f">요즘 상황 메모 (이 결과에 영향을 준 일)</label><textarea id="f-note" placeholder="예: 프로젝트 마감, 이직 고민, 휴식 중..."></textarea>'+
-     '<label class="f">지금 내 방향 한 줄</label><input type="text" id="f-dir" placeholder="예: 이번 달은 정리하고 하나만 끝낸다">'+
-     '<div class="row" style="margin-top:14px"><button class="btn" data-a="discard">저장 안 함</button><button class="btn primary" data-a="save">기록 저장</button></div></div>';
-  return h;
-}
-function chart(){
-  var rs=records.slice(-12);
-  if(rs.length<2)return '<div class="empty">기록이 2회 이상이면 변화 그래프가 나타나요.</div>';
-  var W=340,H=190,L=30,R=10,T=10,B=24,iw=W-L-R,ih=H-T-B;
-  function X(i){return L+iw*i/(rs.length-1);}
-  function Y(p){return T+ih*(100-p)/100;}
-  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="MBTI 축별 변화 그래프">';
-  [0,50,100].forEach(function(g){
-    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="var(--line)" stroke-width="1"'+(g===50?' stroke-dasharray="4 4"':'')+'/>';
-    s+='<text x="'+(L-5)+'" y="'+(Y(g)+4)+'" text-anchor="end" font-size="10" fill="var(--sub)">'+g+'</text>';
-  });
-  AXKEY.forEach(function(k,a){
-    var pts=rs.map(function(r,i){return X(i)+","+Y(r.scores[k]);}).join(" ");
-    s+='<polyline points="'+pts+'" fill="none" stroke="'+COLORS[a]+'" stroke-width="2.2" stroke-linejoin="round"/>';
-    rs.forEach(function(r,i){s+='<circle cx="'+X(i)+'" cy="'+Y(r.scores[k])+'" r="3.2" fill="'+COLORS[a]+'"/>';});
-  });
-  var step=rs.length>8?2:1;
-  rs.forEach(function(r,i){if(i%step===0||i===rs.length-1){var d=new Date(r.ts);s+='<text x="'+X(i)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="var(--sub)">'+(d.getMonth()+1)+'/'+d.getDate()+'</text>';}});
-  s+='</svg>';
-  s+='<div class="legend">'+AXKEY.map(function(k,a){return '<span style="--c:'+COLORS[a]+'">'+AX[a][0]+'/'+AX[a][1]+'</span>';}).join("")+'</div>';
-  s+='<div class="sub" style="margin-top:4px">위로 갈수록 E·S·T·J, 아래로 갈수록 I·N·F·P 쪽이에요. 가운데 점선(50)이 경계예요.</div>';
-  return s;
-}
-function viewDetail(){
-  var idx=-1;for(var i=0;i<records.length;i++){if(records[i].id===S.detail){idx=i;break;}}
-  if(idx<0){S.detail=null;return viewHistory();}
-  var r=records[idx],prev=idx>0?records[idx-1]:null,next=idx<records.length-1?records[idx+1]:null,t=TYPES[r.type]||["","","",""];
-  var d=new Date(r.ts);
-  var h='<div class="row" style="margin-bottom:6px"><button class="btn small" data-a="closedetail">‹ 기록 목록</button>'+
-    (prev?'<button class="btn small" data-a="open" data-id="'+esc(prev.id)+'">이전 기록</button>':'')+
-    (next?'<button class="btn small" data-a="open" data-id="'+esc(next.id)+'">다음 기록</button>':'')+'</div>';
-  h+='<div class="card"><div class="sub" style="text-align:center">'+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+("0"+d.getHours()).slice(-2)+':'+("0"+d.getMinutes()).slice(-2)+' · '+modeName(r.mode)+' 검사 · '+(idx+1)+'/'+records.length+'번째 기록</div>'+
-    '<div class="type">'+esc(r.type)+'</div><div class="tname">'+esc(t[0])+'</div>'+axisBars(r.scores,r.detail)+'</div>';
-  // 한눈에 보기
-  var edges=[],strong=[];
-  AXKEY.forEach(function(k,a){var p=r.scores[k];if(isEdge(p))edges.push(AX[a][0]+"/"+AX[a][1]);else{var lp=letterPct(r.scores,a);if(lp[1]>=70)strong.push(lp[0]+" "+lp[1]+"%");}});
-  h+='<div class="card"><h2>한눈에 보기</h2><div class="kv"><span>뚜렷한 축 (70%↑)</span><b>'+(strong.length?esc(strong.join(", ")):"없음")+'</b></div>'+
-    '<div class="kv"><span>경계 구간 축 (42~58%)</span><b>'+(edges.length?esc(edges.join(", ")):"없음")+'</b></div>'+
-    '<div class="sub" style="margin-top:8px">'+(edges.length?'경계 구간 축은 상황에 따라 글자가 쉽게 바뀌어요. 글자보다 퍼센트의 변화를 보세요.':'모든 축의 선호가 비교적 분명한 상태예요.')+'</div></div>';
-  // 이전 기록과 비교
-  h+='<div class="card"><h2>이전 기록과 비교</h2>';
-  if(prev){
-    h+='<div class="sub">'+fmtFull(prev.ts)+' <b>'+esc(prev.type)+'</b> → 이 기록 <b>'+esc(r.type)+'</b></div><table class="dtbl"><tr><th>축</th><th>이전</th><th>이번</th><th>변화</th></tr>';
-    AXKEY.forEach(function(k,a){
-      var dv=r.scores[k]-prev.scores[k];
-      var cls=dv>0?"up":dv<0?"down":"";
-      var towards=Math.abs(dv)>=10?(dv>0?AX[a][0]:AX[a][1])+" 쪽":"";
-      h+='<tr><td>'+AX[a][0]+'/'+AX[a][1]+'</td><td>'+prev.scores[k]+'%</td><td>'+r.scores[k]+'%</td><td class="'+cls+'">'+(dv>0?'+':'')+dv+(towards?' · '+towards:'')+'</td></tr>';
-    });
-    h+='</table><div class="fine">퍼센트는 각 축 첫 글자(E·S·T·J) 쪽 비율이에요.</div>';
-  }else h+='<div class="sub">이 기록이 첫 기록이에요.</div>';
-  h+='</div>';
-  h+=guideCard(r.scores,r.type,prev)+popCard(r.type);
-  h+='<div class="card"><h2>이 유형의 모습</h2><ul class="plain"><li><b>강점</b> · '+esc(t[1])+'</li><li><b>주의</b> · '+esc(t[2])+'</li><li><b>방향 팁</b> · '+esc(t[3])+'</li></ul></div>';
-  h+='<div class="card"><h2>내 메모</h2><label class="f">그때의 상황</label><textarea id="f-dnote" placeholder="이 결과에 영향을 준 일">'+esc(r.note||"")+'</textarea>'+
-    '<label class="f">그때의 방향 한 줄</label><input type="text" id="f-ddir" value="'+esc(r.dir||"")+'" placeholder="예: 이번 달은 정리하고 하나만 끝낸다">'+
-    '<div class="row" style="margin-top:12px"><button class="btn primary" data-a="savedetail" data-id="'+esc(r.id)+'">메모 저장</button></div></div>';
-  h+='<div style="margin:14px 0">'+(S.confirmDel===r.id?
-     '<button class="btn small danger" data-a="del" data-id="'+esc(r.id)+'">정말 삭제</button> <button class="btn small" data-a="delcancel">취소</button>':
-     '<button class="btn small danger" data-a="delask" data-id="'+esc(r.id)+'">이 기록 삭제</button>')+'</div>';
-  return h;
-}
-function viewHistory(){
-  var h='<h1>기록과 변화</h1>';
-  h+='<div class="card"><h2>축별 추이</h2>'+chart()+'</div>';
-  h+='<div class="card"><h2>전체 기록 ('+records.length+')</h2>';
-  if(!records.length)h+='<div class="empty">아직 기록이 없어요. [체크] 탭에서 시작해 보세요.</div>';
-  records.slice().reverse().forEach(function(r){
-    var mini=AXKEY.map(function(k,a){var lp=letterPct(r.scores,a);return lp[0]+lp[1];}).join(" · ");
-    h+='<div class="rec tap" data-a="open" data-id="'+esc(r.id)+'"><div class="h"><span class="t">'+esc(r.type)+'</span><span class="sub">'+fmtDate(r.ts)+' · '+modeName(r.mode)+' <span class="chev">›</span></span></div>'+
-       '<div class="sub">'+esc(mini)+'</div>'+
-       (r.note?'<div class="note">'+esc(r.note)+'</div>':'')+
-       (r.dir?'<div class="dirline">방향: '+esc(r.dir)+'</div>':'')+
-       '<div style="margin-top:8px">'+(S.confirmDel===r.id?
-         '<button class="btn small danger" data-a="del" data-id="'+esc(r.id)+'">정말 삭제</button> <button class="btn small" data-a="delcancel">취소</button>':
-         '<button class="btn small" data-a="delask" data-id="'+esc(r.id)+'">삭제</button>')+'</div></div>';
-  });
-  h+='</div>';
-  return h;
-}
-function flips(a){
-  var c=0;for(var i=1;i<records.length;i++){if((records[i].scores[AXKEY[a]]>50)!==(records[i-1].scores[AXKEY[a]]>50))c++;}return c;
-}
-function viewDirection(){
-  var h='<h1>방향 점검</h1>';
-  if(!records.length)return h+'<div class="card empty">기록이 생기면 지금의 나, 기본형, 변화의 의미를 정리해 드려요.</div>';
-  var n=records.length,last=records[n-1],prev=n>1?records[n-2]:null,t=TYPES[last.type];
-  h+='<div class="card"><div class="sub">요즘의 나 · '+fmtFull(last.ts)+'</div><div class="type" style="font-size:38px">'+esc(last.type)+'</div><div class="tname">'+esc(t[0])+'</div>'+
-     '<ul class="plain"><li><b>강점</b> · '+esc(t[1])+'</li><li><b>주의</b> · '+esc(t[2])+'</li><li><b>방향 팁</b> · '+esc(t[3])+'</li></ul></div>';
-  h+=guideCard(last.scores,last.type,null)+popCard(last.type);
-  // 기본형
-  h+='<div class="card"><h2>기본형 vs 요즘형</h2>';
-  if(n>=3){
-    var avg={},base="";
-    AXKEY.forEach(function(k,a){var s=0;records.forEach(function(r){s+=r.scores[k];});avg[k]=Math.round(s/n);base+=avg[k]>50?AX[a][0]:AX[a][1];});
-    h+='<div class="kv"><span>기본형 (전체 평균)</span><b>'+esc(base)+'</b></div><div class="kv"><span>요즘형 (최근)</span><b>'+esc(last.type)+'</b></div>';
-    var diff=[];for(var i=0;i<4;i++){if(base[i]!==last.type[i])diff.push(AX[i][0]+"/"+AX[i][1]);}
-    h+='<div class="sub" style="margin-top:8px">'+(diff.length?'요즘은 <b>'+esc(diff.join(", "))+'</b> 축이 평소 평균과 다른 쪽에 있어요. 일시적인 상황 영향일 수 있어요.':'요즘 모습이 평소 평균과 같아요.')+'</div>';
-    var mx=0,mi=-1;for(var a=0;a<4;a++){var f=flips(a);if(f>mx){mx=f;mi=a;}}
-    if(mi>=0)h+='<div class="sub" style="margin-top:6px">가장 자주 바뀐 축: <b>'+AX[mi][0]+'/'+AX[mi][1]+'</b> ('+mx+'회). 이 축은 환경에 따라 달라지는 유연한 영역이에요.</div>';
-  }else h+='<div class="sub">기록이 3회 이상 쌓이면 기본형과 요즘형을 비교해 드려요. (현재 '+n+'회)</div>';
-  h+='</div>';
-  // 변화의 의미
-  h+='<div class="card"><h2>이번 변화가 말해 주는 것</h2>';
-  if(prev){
-    var items=[];
-    AXKEY.forEach(function(k,a){var d=last.scores[k]-prev.scores[k];if(Math.abs(d)>=10){var to=d>0?AX[a][0]:AX[a][1];items.push('<li><b>'+AX[a][0]+'/'+AX[a][1]+' → '+to+' 쪽으로 '+Math.abs(d)+'점</b><br>'+esc(SHIFT[to])+'</li>');}});
-    h+=items.length?'<ul class="plain">'+items.join("")+'</ul>':'<div class="sub">지난 기록과 비교해 큰 변화(10점 이상)가 없어요. 방향을 유지해도 좋은 신호예요.</div>';
-  }else h+='<div class="sub">비교할 지난 기록이 아직 없어요.</div>';
-  h+='</div>';
-  // 경계 축
-  var edges=[];AXKEY.forEach(function(k,a){if(isEdge(last.scores[k]))edges.push(AX[a][0]+"/"+AX[a][1]);});
-  if(edges.length)h+='<div class="card"><h2>경계 구간 축</h2><div class="sub">'+esc(edges.join(", "))+' 축은 50% 근처라 글자가 쉽게 바뀌어요. 유형 글자보다 퍼센트 변화를 보세요.</div></div>';
-  // 질문 & 방향 한 줄
-  h+='<div class="card"><h2>스스로에게 묻기</h2><ul class="plain">'+PROMPTS.map(function(p){return '<li>'+esc(p)+'</li>';}).join("")+'</ul>'+
-     '<label class="f">지금 내 방향 한 줄 (최근 기록에 저장)</label><input type="text" id="f-dir2" value="'+esc(last.dir||"")+'" placeholder="예: 이번 달은 정리하고 하나만 끝낸다">'+
-     '<div style="margin-top:10px"><button class="btn primary" data-a="savedir">방향 저장</button></div></div>';
-  return h;
-}
-function p2(n){return ("0"+n).slice(-2);}
-function needBackup(){
-  if(!records.length)return false;
-  var last=meta.mod||records[records.length-1].ts;
-  return (meta.backup||0)<last;
-}
-function payload(){return JSON.stringify({app:"mbti-compass",v:1,exportedAt:Date.now(),records:records});}
-function fileName(){var d=new Date();return "MBTI나침반-백업-"+d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+".json";}
-function b64(u8){var s="";for(var i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
-function unb64(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
-async function toCode(str){
-  try{
-    if(typeof CompressionStream!=="undefined"){
-      var cs=new CompressionStream("gzip"),w=cs.writable.getWriter();
-      w.write(new TextEncoder().encode(str));w.close();
-      var buf=await new Response(cs.readable).arrayBuffer();
-      return "MBTI1z:"+b64(new Uint8Array(buf));
-    }
-  }catch(e){}
-  return "MBTI1:"+b64(new TextEncoder().encode(str));
-}
-async function fromCode(text){
-  var t=String(text||"").trim();
-  if(/^MBTI1z?:/.test(t)){
-    t=t.replace(/\s+/g,"");
-    if(t.indexOf("MBTI1z:")===0){
-      var ds=new DecompressionStream("gzip"),w=ds.writable.getWriter();
-      w.write(unb64(t.slice(7)));w.close();
-      return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
-    }
-    return new TextDecoder().decode(unb64(t.slice(6)));
-  }
-  return t;
-}
-function markBackup(){meta.backup=Date.now();saveMeta();}
-function ensureCode(){
-  var sig=records.length+":"+(meta.mod||0);
-  if(S.codeSig!==sig){
-    S.codeSig=sig;S.code="";
-    toCode(payload()).then(function(c){if(S.codeSig===sig){S.code=c;var e=document.getElementById("f-code");if(e)e.value=c;}});
-  }
-}
-function viewBackup(){
-  ensureCode();
-  var last=meta.backup?(function(){var d=new Date(meta.backup);return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+" "+p2(d.getHours())+":"+p2(d.getMinutes());})():"아직 없음";
-  var h='<h1>백업·복원</h1><div class="sub">기록은 이 폰의 브라우저에만 저장돼요. 폰을 바꾸기 전에 아래 방법으로 옮겨 두세요.</div>';
-  if(!storageOK)h+='<div class="warnbox">지금 이 환경에서는 브라우저 저장이 막혀 있어서, 페이지를 닫으면 기록이 사라질 수 있어요.</div>';
-  h+='<div class="card"><h2>백업 상태</h2><div class="kv"><span>저장된 기록</span><b>'+records.length+'개</b></div><div class="kv"><span>마지막 백업</span><b>'+last+'</b></div>'+
-     (needBackup()?'<div class="warnbox" style="margin-top:10px">마지막 백업 이후 바뀐 기록이 있어요.</div>':(records.length?'<div class="sub" style="margin-top:10px">최신 상태로 백업돼 있어요.</div>':''))+
-     '<div class="fine">아이폰 Safari는 오래 안 쓰면 사이트 데이터를 지울 수 있어요. 홈 화면에 추가해서 쓰고, 가끔 백업해 두면 안전해요.</div></div>';
-  h+='<div class="card"><h2>① 다른 폰으로 옮기기 (추천)</h2><div class="sub" style="margin-bottom:10px">백업 파일을 만들어 새 폰으로 보내세요. 카카오톡 나에게 보내기, 에어드롭, 메일 등으로 전달하면 돼요.</div><div class="opts">'+
-     (typeof navigator.share==="function"?'<button class="btn primary" data-a="sharefile">백업 파일 공유하기</button>':'')+
-     '<button class="btn'+(typeof navigator.share==="function"?'':' primary')+'" data-a="dlfile">백업 파일로 저장하기</button></div>'+
-     '<div class="fine">새 폰에서는 이 앱의 같은 주소에 접속해 [백업] 탭 → "백업 파일 불러오기"를 누르세요. 기존 기록과 합쳐지고 중복은 생기지 않아요.</div></div>';
-  h+='<div class="card"><h2>② 이전 코드로 옮기기</h2><div class="sub" style="margin-bottom:8px">파일이 어렵다면 아래 코드를 복사해서 메시지로 보내고, 새 폰에서 붙여넣으세요. (압축돼 있어 짧아요)</div>'+
-     '<textarea id="f-code" readonly placeholder="코드를 만드는 중...">'+esc(S.code||"")+'</textarea><div style="margin-top:10px"><button class="btn" data-a="copy">코드 복사</button></div></div>';
-  h+='<div class="card"><h2>불러오기</h2><label class="btn" style="display:block;text-align:center">백업 파일 불러오기<input type="file" id="f-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label>'+
-     '<label class="f">또는 이전 코드 붙여넣기</label><textarea id="f-import" placeholder="복사해 둔 코드를 여기에 붙여넣기"></textarea><div style="margin-top:10px"><button class="btn" data-a="import">코드로 가져오기</button></div>'+
-     (S.importMsg?'<div class="sub" style="margin-top:8px">'+esc(S.importMsg)+'</div>':'')+'</div>';
-  return h;
-}
-var TABS=[["check","✦","체크"],["history","〰","기록"],["direction","➤","방향"],["backup","⇅","백업"]];
+let cur=new Date();cur.setDate(1);
+let outOpen=false,tab='list',sm='m',ghOpen=false,wpOpen=false;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1800)}
+const mk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+function eff(){const o=[];S.tx.forEach(x=>{const n=x.t==='e'&&x.i>1?x.i:1;if(n===1){o.push(x);return}
+const y=+x.d.slice(0,4),m=+x.d.slice(5,7)-1,d=+x.d.slice(8),b=Math.floor(x.a/n);
+for(let j=0;j<n;j++){const l=new Date(y,m+j+1,0).getDate(),t=new Date(y,m+j,1);
+o.push({...x,d:ymd(new Date(t.getFullYear(),t.getMonth(),Math.min(d,l))),a:j===n-1?x.a-b*(n-1):b,ins:{n:j+1,of:n,total:x.a}})}});const sm=m=>S.tx.filter(x=>x.t==='i'&&x.c==='월급'&&x.d.startsWith(m)),sk=[...new Set(S.tx.filter(x=>x.t==='i'&&x.c==='월급').map(x=>x.d.slice(0,7)))],nw=new Date(),nk=ymd(nw).slice(0,7),su=l=>l.reduce((a,x)=>a+x.a,0);
+const rcm=k=>{const p=ymd(new Date(+k.slice(0,4),+k.slice(5)-2,1)).slice(0,7);return su(o.filter(x=>x.t==='e'&&RC(x.c)&&x.d.startsWith(p)))},so=k=>{let a=su(sm(k));if(a)return[a,0];const p=sk.filter(m=>m<k).sort().pop();return p?[su(sm(p)),1]:[0,0]};
+for(let n=0;n<o.length;n++){const x=o[n];if(x.t==='e'&&x.c==='생활비'&&x.pc>0){const k=x.d.slice(0,7),rc=rcm(k);o[n]={...x,a:Math.max(0,Math.round(so(k)[0]*x.pc/100-rc)),rc}}}
+new Set(sk.concat(nk,ymd(new Date(nw.getFullYear(),nw.getMonth()+1,1)).slice(0,7))).forEach(k=>{if(k<nk||S.tx.some(x=>x.t==='e'&&x.c==='생활비'&&x.d.startsWith(k)))return;const[sal,est]=so(k);if(!sal)return;const rc=rcm(k);o.push({id:'lv'+k,d:est?k+'-01':sm(k).map(x=>x.d).sort()[0],t:'e',c:'생활비',a:Math.max(0,Math.round(sal*.9-rc)),p:'계좌',m:'생활비 (자동)',auto:1,rc,est})});const am=(S.acm||[]).slice().sort((a,b)=>a.s<b.s?-1:1);if(am.length){let y=+am[0].s.slice(0,4),mo=+am[0].s.slice(5);for(;;){const k=y+'-'+pad(mo);if(k>nk)break;let a=0;am.forEach(e=>{if(e.s<=k)a=e.a});if(a>0&&!S.tx.some(x=>x.k==='ch'&&x.c==='계좌분류'&&x.d.startsWith(k)))o.push({id:'ac'+k,d:k+'-01',t:'e',c:'계좌분류',p:'계좌',k:'ch',a,m:'',ac:1});mo++;if(mo>12){mo=1;y++}}}
+return o}
+function monthTx(k){return eff().filter(x=>x.d.startsWith(k))}
+function sums(arr){let i=0,e=0,u=0,u1=0,u2=0;arr.forEach(x=>x.t==='x'||dbx(x)?0:x.t==='i'?(MV(x.c)?(u+=x.a,u1+=x.a):i+=x.a):e+=x.a);return{i,e,u,u1,u2}}
 function render(){
-  var v=S.tab==="check"?viewCheck():S.tab==="history"?(S.detail?viewDetail():viewHistory()):S.tab==="direction"?viewDirection():viewBackup();
-  document.getElementById("app").innerHTML=v+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':"");
-  document.getElementById("tabs").innerHTML=TABS.map(function(t){return '<button data-a="tab" data-t="'+t[0]+'" class="'+(S.tab===t[0]?"on":"")+'"><b>'+t[1]+'</b>'+t[2]+'</button>';}).join("");
-}
-function toast(m){S.toast=m;render();setTimeout(function(){S.toast="";render();},1800);}
 
-/* ---------- 동작 ---------- */
-function val(id){var e=document.getElementById(id);return e?e.value.trim():"";}
-document.addEventListener("click",function(ev){
-  var el=ev.target.closest("[data-a]");if(!el)return;
-  var a=el.getAttribute("data-a");
-  if(a==="tab"){S.detail=null;S.tab=el.getAttribute("data-t");S.confirmDel=null;S.importMsg="";window.scrollTo(0,0);render();}
-  else if(a==="start"){var m=el.getAttribute("data-m"),qs=m==="official"?buildOfficial():questionsFor(m);S.quiz={mode:m,qs:qs,k:0,ans:[]};render();}
-  else if(a==="ans"){
-    var z=S.quiz;z.ans[z.k]=Number(el.getAttribute("data-v"));
-    if(z.k<z.qs.length-1){z.k++;}
-    else if(z.mode==="official"){var o=computeOfficial(z.qs,z.ans);S.result={scores:o.scores,detail:o.detail,type:typeOf(o.scores),mode:"official"};S.quiz=null;window.scrollTo(0,0);}
-    else{var sc=compute(z.qs,z.ans);S.result={scores:sc,type:typeOf(sc),mode:z.mode};S.quiz=null;window.scrollTo(0,0);}
-    render();
-  }
-  else if(a==="back"){var z2=S.quiz;if(z2.k===0)S.quiz=null;else z2.k--;render();}
-  else if(a==="discard"){S.result=null;render();}
-  else if(a==="save"){
-    var r=S.result;
-    records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),mode:r.mode,scores:r.scores,detail:r.detail||null,type:r.type,note:val("f-note"),dir:val("f-dir")});
-    persist();S.result=null;S.tab="direction";window.scrollTo(0,0);toast("기록을 저장했어요");
-  }
-  else if(a==="savedir"){var l=records[records.length-1];if(l){l.dir=val("f-dir2");persist();toast("방향을 저장했어요");}}
-  else if(a==="open"){S.detail=el.getAttribute("data-id");S.confirmDel=null;window.scrollTo(0,0);render();}
-  else if(a==="closedetail"){S.detail=null;S.confirmDel=null;window.scrollTo(0,0);render();}
-  else if(a==="savedetail"){var rid=el.getAttribute("data-id");records.forEach(function(x){if(x.id===rid){x.note=val("f-dnote");x.dir=val("f-ddir");}});persist();toast("메모를 저장했어요");}
-  else if(a==="delask"){S.confirmDel=el.getAttribute("data-id");render();}
-  else if(a==="delcancel"){S.confirmDel=null;render();}
-  else if(a==="del"){var id=el.getAttribute("data-id");records=records.filter(function(r){return r.id!==id;});S.confirmDel=null;S.detail=null;persist();toast("삭제했어요");}
-  else if(a==="copy"){
-    var ta=document.getElementById("f-code");
-    if(!ta||!ta.value){toast("코드를 만드는 중이에요. 잠시 후 다시 눌러 주세요");return;}
-    var done=function(){markBackup();toast("복사했어요");};
-    var fallback=function(){try{ta.removeAttribute("readonly");ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);var ok=document.execCommand&&document.execCommand("copy");ta.setAttribute("readonly","");if(ok)done();else toast("선택됐어요. 길게 눌러 복사하세요");}catch(e){}};
-    try{navigator.clipboard.writeText(ta.value).then(done,fallback);}catch(e){fallback();}
-  }
-  else if(a==="dlfile"){
-    try{
-      var bl=new Blob([payload()],{type:"application/json"}),u=URL.createObjectURL(bl),an=document.createElement("a");
-      an.href=u;an.download=fileName();document.body.appendChild(an);an.click();
-      setTimeout(function(){URL.revokeObjectURL(u);an.remove();},1500);
-      markBackup();toast("백업 파일을 저장했어요");
-    }catch(e){toast("파일 저장이 안 돼요. 코드로 옮겨 주세요");}
-  }
-  else if(a==="sharefile"){
-    try{
-      var f=new File([payload()],fileName(),{type:"text/plain"});
-      if(navigator.canShare&&navigator.canShare({files:[f]})){
-        navigator.share({files:[f],title:"MBTI 나침반 백업"}).then(function(){markBackup();render();},function(){});
-      }else toast("이 브라우저는 파일 공유를 지원하지 않아요. 파일로 저장하기를 쓰세요");
-    }catch(e){toast("공유가 안 돼요. 파일로 저장하기를 쓰세요");}
-  }
-  else if(a==="import"){importText(val("f-import"));}
-});
-async function importText(raw){
-  try{
-    var txt=await fromCode(raw);
-    var o=JSON.parse(txt),inc=Array.isArray(o)?o:(o&&o.records);
-    if(!Array.isArray(inc))throw new Error("x");
-    var have={};records.forEach(function(r){have[r.id]=1;});
-    var add=0;
-    inc.forEach(function(r){
-      if(r&&r.id&&!have[r.id]&&typeof r.ts==="number"&&r.scores&&AXKEY.every(function(k){return typeof r.scores[k]==="number";})){
-        records.push({id:String(r.id),ts:r.ts,mode:(r.mode==="full"||r.mode==="official")?r.mode:"quick",scores:{EI:r.scores.EI,SN:r.scores.SN,TF:r.scores.TF,JP:r.scores.JP},detail:r.detail&&typeof r.detail==="object"?r.detail:null,type:typeOf(r.scores),note:String(r.note||""),dir:String(r.dir||"")});
-        have[r.id]=1;add++;
-      }
-    });
-    records.sort(function(x,y){return x.ts-y.ts;});persist();
-    S.importMsg=add?(add+"개의 기록을 가져왔어요. (이미 있던 기록 "+(inc.length-add)+"개는 건너뛰었어요)"):"새로 가져올 기록이 없어요. (이미 모두 들어 있어요)";
-  }catch(e){S.importMsg="형식이 올바르지 않아요. 백업 파일이나 코드를 그대로 사용해 주세요.";}
-  render();
+document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+const k=mk(cur);
+let h='';
+if(tab!=='set')h+=`<div class="mhead"><button id="pv">‹</button><b>${cur.getFullYear()}년 ${cur.getMonth()+1}월</b><button id="nx">›</button></div>`;
+if(tab==='list')h+=vList(k);else if(tab==='stat')h+=vStat(k);else h+=vSet();
+$('#app').innerHTML=h;
+bind(k);
 }
-document.addEventListener("change",function(ev){
-  var el=ev.target;
-  if(el&&el.id==="f-file"&&el.files&&el.files[0]){
-    var rd=new FileReader();
-    rd.onload=function(){importText(String(rd.result||""));};
-    rd.onerror=function(){S.importMsg="파일을 읽지 못했어요.";render();};
-    rd.readAsText(el.files[0]);
-  }
+function remHtml(k,i,e){const E=eff(),b=bkOf(k,E),rm=b?b[0]-outOf(k,E).t:i-e;return `<div class="row big"><span style="color:var(--ink)">남은 돈${b?' <small style="color:var(--sub)">통장 정산</small>':''}</span><span class="${rm<0?'exp':'inc'}">${won(rm)}원</span></div>${b?`<div class="row" style="font-size:15.6px"><span>　└ 수입−지출</span><span>${won(i-e)}원</span></div>`:''}`}
+function resHtml(k){const E=eff(),b=bkOf(k,E),t=outOf(k,E).t;return b?`<div class="row big"><span style="color:var(--ink)">빠진 후 남는 돈</span><span class="${b[0]-t<0?'exp':'inc'}">${won(b[0]-t)}원</span></div>`:'<div style="font-size:14.4px;color:var(--sub);margin-top:3px">월급 받았을 때 통장잔고를 넣으면 남는 돈이 계산돼요</div>'}
+function vList(k){
+const arr=monthTx(k),{i,e,u,u1,u2}=sums(arr);const cu=arr.filter(x=>x.t==='e'&&!dbx(x)&&NC(x)).reduce((q,x)=>q+x.a,0);const E0=eff(),bk0=bkOf(k,E0),rm=bk0?bk0[0]-outOf(k,E0).t:i-e;
+let h=`<div class="sum"><div class="row"><span>수입</span><span class="inc">${won(i)}원</span></div>${u?`<div class="row" style="font-size:15.6px"><span>　└ 월급 (이동분 제외)</span><span>${won(i-u)}원</span></div>${u1?`<div class="row" style="font-size:15.6px"><span>　└ 용돈 (월급에서 이동, 수입 아님)</span><span>${won(u1)}원</span></div>`:''}`:''}<div class="row"><span>지출</span><span class="exp">${won(e)}원</span></div>${cu?`<div class="row" style="font-size:15.6px"><span>　└ 통장에서 나간 돈</span><span>${won(e-cu)}원</span></div><div class="row" style="font-size:15.6px"><span>　└ 일반카드 사용 (다음 달 출금)</span><span>${won(cu)}원</span></div>`:''}<div id="rmbox">${remHtml(k,i,e)}</div>`;
+if(S.budget>0){const p=Math.min(100,e/S.budget*100);h+=`<div class="bud"><div class="bar"><i class="${e>S.budget?'over':''}" style="width:${p}%"></i></div><small><span>이번 달 예산 ${won(S.budget)}원</span><span>${e>S.budget?won(e-S.budget)+'원 초과':won(S.budget-e)+'원 남음'}</span></small></div>`}
+h+='</div>';
+const fx=arr.filter(x=>x.t==='e'&&x.r),fi=arr.filter(x=>x.t==='i'&&x.r),ins=arr.filter(x=>x.ins),sm2=a=>a.reduce((q,x)=>q+x.a,0);
+const fp=[fx.length?`지출고정비 ${fx.length}건 ${won(sm2(fx))}원`:'',fi.length?`수입고정비 ${fi.length}건 ${won(sm2(fi))}원`:'',ins.length?`할부 ${ins.length}건 ${won(sm2(ins))}원`:''].filter(Boolean);
+if(fp.length)h+=`<div style="font-size:15px;color:var(--sub);margin:8px 4px 0;line-height:1.7">${fp.join(' · ')}</div>`;
+const ac=['동백전','계좌분류'].filter(a=>S.tx.some(x=>(x.c===a&&(x.t==='x'||x.k==='ch'||x.k==='in'))||x.p===a||x.pn===a)||(a==='계좌분류'&&(S.acm||[]).length>0));
+if(ac.length)h+=`<div style="font-size:15px;color:var(--sub);margin:4px 4px 0">${ac.map(a=>cat('x',a)[1]+' '+a+' 잔액 <b style="color:'+(bal(a)<0?'var(--exp)':'var(--ink)')+'">'+won(bal(a))+'원</b>').join(' · ')}</div>`;
+{const E=eff(),ob=outOf(k,E),bk=bkOf(k,E),rw=(a,b,st)=>`<div class="row"${st?' style="'+st+'"':''}><span>${a}</span><span>${b}</span></div>`;
+h+=`<div class="sum" style="margin-top:6px;padding:6px 12px"><div id="outtg" style="font-size:15.6px;font-weight:700;cursor:pointer;margin-bottom:${outOpen?2:0}px">💸 이번 달 통장에서 빠지는 돈 <span style="color:var(--sub)">${outOpen?'▴':'▾'}</span></div>${outOpen?`${rw('생활비',won(ob.lv)+'원','font-size:15.6px')}${rw('카드 (지난달 사용분)','<span id="cdv">'+won(ob.cd)+'원</span>','font-size:15.6px')}${ob.rows.map(r=>`<div class="row" style="font-size:15px;padding-left:14px"><span>└ ${r.q==='old'?'카드(구분 전)':esc(dn(r.q))}${r.ed?' <small style="color:var(--sub)">수정됨</small>':''}</span><input class="in2 cb" data-ck="${esc(r.q)}" inputmode="numeric" style="width:110px;text-align:right;padding:2px 8px;font-size:15.6px" value="${won(r.ef)}"></div>`).join('')}${ob.rows.length?'<div style="font-size:14.4px;color:var(--sub);padding-left:14px">실제 청구액으로 고칠 수 있어요 (칸을 비우면 자동 계산)</div>':''}${rw('합계','<b id="tv" class="exp">'+won(ob.t)+'원</b>')}<div class="row"><span>통장잔고 (월급 받은 후)${bk&&bk[1]?' <small style="color:var(--sub)">이월</small>':''}</span><input id="bk" class="in2" inputmode="numeric" placeholder="입력" style="width:130px;text-align:right;padding:3px 8px" value="${bk?won(bk[0]):''}"></div><div id="bkres">${resHtml(k)}</div>`:''}</div>`}
+const td=ymd(new Date()),due=(r,k)=>gd(r,k).filter(d=>d<=td&&!S.tx.some(t=>t.ri===r.id&&t.d===d));
+const pend=S.rec.filter(r=>!(S.applied[k]||[]).includes(r.id)&&due(r,k).length);
+if(pend.length)h+=`<button class="btn" id="applyrec">🔁 고정항목 ${pend.length}건 이번 달에 넣기</button>`;
+if(!arr.length)h+=`<div class="empty">아직 기록이 없어요<br>아래 ➕ 버튼으로 시작해요 🙂</div>`;
+const days={};arr.forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
+Object.keys(days).sort().reverse().forEach(d=>{
+const dt=new Date(d+'T00:00:00'),ds=sums(days[d]);
+h+=`<div class="day"><div class="dh"><span>${dt.getMonth()+1}월 ${dt.getDate()}일 (${'일월화수목금토'[dt.getDay()]})</span><span>${ds.i?'+'+won(ds.i)+' ':''}${ds.e?'-'+won(ds.e):''}${ds.u?' (이동 '+won(ds.u)+')':''}</span></div>`;
+days[d].slice().reverse().forEach(x=>{
+const c=cat(x.t,x.c);
+h+=`<div class="it" data-id="${x.id}"><div class="del" data-del="${x.id}">${x.auto?'수정':x.ac?'안내':'삭제'}</div><div class="in"><div class="ico">${c[1]}</div><div class="mid"><b>${esc(x.m)||x.c}</b><small>${x.c} · ${x.t==='x'?(x.k==='pt'?'포인트 사용 · 수입·지출 아님':'충전 · 계좌에서 이동'):x.t==='i'?(MV(x.c)?'월급에서 이동 · 수입 아님':x.k==='in'?'지원':'수입'):(x.k==='ch'?'충전 · ':'')+dn(x.pn||pname(x.p))}${x.t==='e'&&x.c==='생활비'&&x.pc>0?' · 월급의 '+x.pc+'%'+(x.rc?'−받을 돈 '+won(x.rc):''):''}${x.ac?' · <span class="tg">매월 자동 충전</span>':''}${x.auto?' · <span class="tg">자동 '+(x.est?'지난 월급':'월급')+'×90%'+(x.rc?'−받을 돈 '+won(x.rc):'')+' · 눌러서 수정</span>':''}${x.ins?' · <span class="tg">할부 '+x.ins.n+'/'+x.ins.of+'회 · 총'+won(x.ins.total)+'</span>':''}${x.r?' · <span class="tg">'+(x.t==='i'?'고정수입':'고정비')+(x.rf?'('+({w:'매주',m:'매월',y:'매년'})[x.rf]+')':'')+'</span>':''}</small></div><div class="amt ${x.t==='i'&&!MV(x.c)||x.t==='e'&&x.a<0?'inc':x.t==='x'||x.t==='i'?'':'exp'}"${x.t==='x'||(x.t==='i'&&MV(x.c))?' style="color:var(--sub)"':''}>${x.t==='i'&&!MV(x.c)||x.t==='e'&&x.a<0?'+':x.t==='x'||x.t==='i'?'':'-'}${won(Math.abs(x.a))}</div></div></div>`;
 });
+h+='</div>';
+});
+return h;
+}
+function vStat(k){
+const arr=monthTx(k).filter(x=>x.t==='e'&&!(x.c==='동백전'&&x.k==='ch')),tot=arr.reduce((a,x)=>a+x.a,0);
+const ia=monthTx(k).filter(x=>x.t==='i'),it=ia.reduce((q,x)=>q+x.a,0);
+let h='<div class="card"><h3>수입 내역'+(it?' · <span class="inc">'+won(it)+'원</span>':'')+'</h3>';
+if(!it)h+='<div class="empty" style="padding:16px">수입 기록이 없어요</div>';
+const ib={};ia.forEach(x=>ib[x.c]=(ib[x.c]||0)+x.a);
+Object.entries(ib).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{h+=`<div class="bar2"><div class="l"><span>${cat('i',c)[1]} ${c}</span><span>${won(v)}원 · ${Math.round(v/it*100)}%</span></div><div class="t"><i style="width:${v/it*100}%;background:var(--inc)"></i></div></div>`});
+if(it)ia.slice().sort((a,b)=>b.d.localeCompare(a.d)).forEach((x,n)=>{h+=`${n?'':'<div style="border-top:1px dashed var(--line);margin:8px 0 2px"></div>'}<div class="rr"><span>${+x.d.slice(8)}일 · ${cat('i',x.c)[1]} ${esc(x.m||x.c)}</span><b class="inc">${won(x.a)}원</b></div>`});
+h+='</div><div class="card"><h3>분류별 지출</h3>';
+if(!tot)h+='<div class="empty" style="padding:16px">지출 기록이 없어요</div>';
+const by={};arr.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
+Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{h+=`<div class="bar2"><div class="l"><span>${cat('e',c)[1]} ${c}</span><span>${won(v)}원 · ${Math.round(v/tot*100)}%</span></div><div class="t"><i style="width:${v/tot*100}%"></i></div></div>`});
+h+='</div>';
+if(tot){
+h+='<div class="card"><h3>결제수단별</h3>';
+const pm={};arr.forEach(x=>{const k=x.pn||(x.p==='카드'?'카드(구분 전)':pname(x.p))||'기타';pm[k]=(pm[k]||0)+x.a});Object.entries(pm).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>h+=`<div class="rr"><span>${esc(dn(k))}</span><b>${won(v)}원</b></div>`);
+h+='</div>';
+}
+const ms=[];for(let n=5;n>=0;n--){const d=new Date(cur.getFullYear(),cur.getMonth()-n,1);const A=monthTx(mk(d));ms.push([d.getMonth()+1,sums(A).e,n===0,A.filter(x=>x.t==='e'&&x.r&&x.c!=='생활비').reduce((q,x)=>q+x.a,0)])}
+const mx=Math.max(1,...ms.map(m=>m[1]));
+h+='<div class="card"><h3>최근 6개월 지출</h3><div class="lg"><span><b style="background:var(--pri)"></b>변동·생활비</span><span><b style="background:#4a6fd8"></b>고정지출 (생활비 제외)</span></div><div class="trend">'+ms.map(m=>{const t=m[1]/mx*76,f=Math.min(t,m[3]/mx*76);return `<div class="${m[2]?'cur':''}"><span>${m[1]?Math.round(m[1]/10000)+'만':''}</span><span style="color:#4a6fd8;font-weight:700">${m[3]?Math.round(m[3]/10000*10)/10+'만':''}</span><i style="height:${t-f}px"></i><i class="f" style="height:${f}px"></i><span>${m[0]}월</span></div>`}).join('')+'</div></div>';
+h+=vDiag();
+return h;
+}
+function vDiag(){
+const y=cur.getFullYear();let rows=[];
+if(sm==='m'){for(let n=0;n<12;n++){const q=sums(monthTx(y+'-'+pad(n+1)));rows.push({l:(n+1)+'월',i:q.i,e:q.e,c:n===cur.getMonth()})}}
+else{const E=eff(),ys=[...new Set(E.map(x=>+x.d.slice(0,4)))];if(!ys.includes(y))ys.push(y);ys.sort();
+ys.forEach(Y=>{const q=sums(E.filter(x=>x.d.startsWith(Y+'-')));rows.push({l:Y+'년',i:q.i,e:q.e,c:Y===y})})}
+const mx=Math.max(1,...rows.map(r=>Math.max(r.i,r.e))),T=rows.reduce((a,r)=>({i:a.i+r.i,e:a.e+r.e}),{i:0,e:0});
+let h=`<div class="card"><h3>${sm==='m'?y+'년 월통계':'년통계'}</h3><div class="gseg"><button data-sm="m" class="${sm==='m'?'on':''}">월통계</button><button data-sm="y" class="${sm==='y'?'on':''}">년통계</button></div>
+<div class="lg"><span><b style="background:var(--inc)"></b>수입</span><span><b style="background:var(--pri)"></b>지출</span></div>
+<div class="gc">${rows.map(r=>`<div class="g"><i class="a" style="height:${r.i/mx*100}%"></i><i class="b" style="height:${r.e/mx*100}%"></i></div>`).join('')}</div>
+<div class="gl">${rows.map(r=>`<span class="${r.c?'cur':''}">${r.l}</span>`).join('')}</div><div style="margin-top:10px">`;
+rows.slice().reverse().forEach(r=>{if(!r.i&&!r.e)return;const d=r.i-r.e;h+=`<div class="rr"><div>${r.l}<small>수입 ${won(r.i)} · 지출 ${won(r.e)}</small></div><b class="${d<0?'exp':'inc'}">${d>=0?'+':''}${won(d)}</b></div>`});
+h+=`<div class="rr"><div><b>합계</b><small>수입 ${won(T.i)} · 지출 ${won(T.e)}</small></div><b class="${T.i-T.e<0?'exp':'inc'}">${T.i-T.e>=0?'+':''}${won(T.i-T.e)}</b></div></div></div>`;
+return h;
+}
+function vSet(){
+let h=`<div class="mhead"><b>설정</b></div><div class="card"><h3>월 예산</h3><input class="in2" id="bud" inputmode="numeric" placeholder="예: 2,000,000 (0이면 사용 안 함)" value="${S.budget?won(S.budget):''}"><button class="btn p" id="budsave">저장</button></div>`;
+h+='<div class="card"><h3>고정항목 (반복)</h3>';
+if(!S.rec.length)h+='<div style="color:var(--sub);font-size:16.8px">월세·통신비·보험료처럼 반복해서 나가는 돈을 등록해두면 한 번에 넣을 수 있어요. 등록은 + 버튼에서 반복(매주·매월·매년)을 고르세요.</div>';
+[['e','지출 고정비'],['i','수입 고정비']].forEach(([T,L])=>{const rs=S.rec.filter(r=>r.t===T);if(!rs.length)return;h+=`<div style="font-weight:700;margin:10px 0 2px;color:var(--${T==='i'?'inc':'exp'})">${L} ${won(rs.reduce((q,r)=>q+r.a,0))}원</div>`;rs.forEach(r=>h+=`<div class="rr"><div>${cat(r.t,r.c)[1]} ${esc(r.m)||r.c}<small>${rlabel(r)} · ${r.t==='i'?'수입':dn(pname(r.p))}${r.i>1?' · '+r.i+'개월 할부':''}</small></div><div>${won(r.a)}원 <button class="x" data-rd="${r.id}">✕</button></div></div>`)});
+h+='</div>';
+h+=`<div class="card"><h3>백업 / 복원</h3><div style="color:var(--sub);font-size:15.6px;line-height:1.6">기록은 이 기기(Safari)에만 저장돼요. 가끔 백업해두면 폰을 바꿔도 안전해요.</div><button class="btn p" id="exp">백업 파일 저장</button><button class="btn" id="expx">엑셀(CSV)로 내보내기</button><button class="btn g" id="imp">백업 불러오기</button><input type="file" id="file" accept=".json,application/json" style="display:none"></div>`;
+h+=`<div style="text-align:center;color:var(--sub);font-size:14.4px;margin-top:16px">프로그램 버전 ${VER}</div>`;
+h+=`<div style="display:flex;justify-content:center;gap:6px;margin-top:20px"><button id="ghtg" style="padding:8px 12px;color:var(--sub);font-size:15px">GitHub 자동 백업 ${ghOpen?'▴':'▾'}</button><button id="wptg" style="padding:8px 12px;color:var(--sub);font-size:15px">전체 삭제 ${wpOpen?'▴':'▾'}</button></div>`;
+if(wpOpen)h+=`<div class="card"><h3>전체 삭제</h3><button class="btn g" id="wipe">모든 기록 지우기</button></div>`;
+if(ghOpen){
+h+=`<div class="card" id="ghcard"><h3>GitHub 자동 백업</h3><div style="color:var(--sub);font-size:15.6px;line-height:1.6">앱을 켤 때마다 기록이 바뀌었으면 자동으로 GitHub에 백업해요. <b>꼭 비공개(Private) 저장소</b>를 쓰세요.</div>
+<div class="f">GitHub 사용자명</div><input class="in2" id="gho" autocapitalize="off" autocorrect="off" value="${esc(G.o!==undefined?G.o:DEF.o)}">
+<div class="f">저장소 이름 (비공개)</div><input class="in2" id="ghr" autocapitalize="off" autocorrect="off" value="${esc(G.r!==undefined?G.r:DEF.r)}">
+<div class="f">토큰 (Fine-grained, Contents 읽기/쓰기)</div><input class="in2" id="ght" type="password" autocomplete="off" value="${esc(G.t)}">
+<button class="btn p" id="ghsave">저장하고 지금 백업</button><button class="btn" id="ghrest">GitHub에서 복원</button>
+<div id="ghst" style="font-size:15.6px;margin-top:10px;color:var(--sub)"></div></div>`;
+}
+return h;
+}
+function bind(k){
+const ot=$('#outtg');if(ot)ot.onclick=()=>{outOpen=!outOpen;render()};
+document.querySelectorAll('.cb').forEach(el=>{bindNum(el);el.addEventListener('focus',()=>setTimeout(()=>el.select(),0));el.addEventListener('input',()=>{const v=el.value.replace(/\D/g,'');S.cb=S.cb||{};const o=S.cb[k]=S.cb[k]||{};if(v==='')delete o[el.dataset.ck];else o[el.dataset.ck]=parseInt(v);save();const E=eff(),ob2=outOf(k,E),q=sums(monthTx(k));$('#cdv').textContent=won(ob2.cd)+'원';$('#tv').textContent=won(ob2.t)+'원';$('#rmbox').innerHTML=remHtml(k,q.i,q.e);$('#bkres').innerHTML=resHtml(k)});el.onchange=()=>{const v=el.value.replace(/\D/g,'');S.cb=S.cb||{};const o=S.cb[k]=S.cb[k]||{};if(v==='')delete o[el.dataset.ck];else o[el.dataset.ck]=parseInt(v);save();render()}});
+const bk=$('#bk');if(bk){bindNum(bk);bk.addEventListener('input',()=>{const v=bk.value.replace(/\D/g,'');S.bk=S.bk||{};if(v==='')delete S.bk[k];else S.bk[k]=parseInt(v);save();const q=sums(monthTx(k));$('#rmbox').innerHTML=remHtml(k,q.i,q.e);$('#bkres').innerHTML=resHtml(k)});bk.onchange=()=>{const v=bk.value.replace(/\D/g,'');S.bk=S.bk||{};if(v==='')delete S.bk[k];else S.bk[k]=parseInt(v);save();render()}}
+const pv=$('#pv');if(pv){pv.onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};$('#nx').onclick=()=>{cur.setMonth(cur.getMonth()+1);render()}}
+document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{sm=b.dataset.sm;const y=scrollY;render();scrollTo(0,y)});
+const ar=$('#applyrec');if(ar)ar.onclick=()=>{
+const ap=S.applied[k]=S.applied[k]||[];
+const td=ymd(new Date());S.rec.forEach(r=>{if(ap.includes(r.id))return;const ds=gd(r,k);ds.filter(d=>d<=td&&!S.tx.some(t=>t.ri===r.id&&t.d===d)).forEach(d=>S.tx.push({id:uid(),d,t:r.t,a:r.a,c:r.c,p:r.p,pn:snap(r.p),i:r.i||1,m:r.m,r:1,rf:r.f||'m',ri:r.id,k:r.k,pc:r.pc}));if(ds.every(d=>d<=td))ap.push(r.id)});
+save();render();toast('고정항목을 넣었어요')};
+document.querySelectorAll('.it').forEach(el=>swipe(el));
+document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{S.rec=S.rec.filter(r=>r.id!==b.dataset.rd);save();render()});
+const bs=$('#budsave');if(bs)bs.onclick=()=>{S.budget=parseInt(($('#bud').value||'0').replace(/\D/g,''))||0;save();toast('저장했어요');render()};
+bindNum($('#bud'));
+const tg=$('#ghtg');if(tg)tg.onclick=()=>{ghOpen=!ghOpen;wpOpen=false;render();if(ghOpen){const c=$('#ghcard');if(c)c.scrollIntoView({block:'start'})}};
+const wt=$('#wptg');if(wt)wt.onclick=()=>{wpOpen=!wpOpen;ghOpen=false;render();if(wpOpen)scrollTo(0,document.body.scrollHeight)};
+const gs=$('#ghsave');if(gs){
+gstat();
+gs.onclick=async()=>{G.o=$('#gho').value.trim();G.r=$('#ghr').value.trim();G.t=$('#ght').value.trim();G.h='';G.err='';gsave();if(!G.o||!G.r||!G.t){toast('세 칸을 모두 입력해주세요');return}toast('백업 중…');await ghBackup(true)};
+let w=0;$('#ghrest').onclick=async function(){
+if(!G.o||!G.r||!G.t){toast('먼저 위 정보를 저장하세요');return}
+if(!w){w=1;this.textContent='현재 기록이 덮어써져요. 한 번 더 누르세요';this.style.color='#e8553d';setTimeout(()=>{w=0;this.textContent='GitHub에서 복원';this.style.color=''},3500);return}
+w=0;
+try{const r=await fetch(gurl(),{headers:ghd(),cache:'no-store'});if(!r.ok)throw r;const d=JSON.parse(unb64((await r.json()).content));if(!d.tx)throw 0;S=d;S.rec=S.rec||[];S.applied=S.applied||{};mig();save();G.h=hsh(JSON.stringify(S));gsave();toast('복원했어요');render()}
+catch(e){toast('복원 실패: 백업 파일을 찾지 못했어요')}
+};
+}
+const ex=$('#exp');if(ex){
+ex.onclick=()=>dl('gagyebu-backup-'+ymd(new Date())+'.json',JSON.stringify(S),'application/json');
+$('#expx').onclick=()=>{let c='﻿날짜,구분,분류,결제수단,내용,금액,할부(개월)\n';S.tx.slice().sort((a,b)=>a.d<b.d?-1:1).forEach(x=>c+=[x.d,x.t==='x'?(x.k==='pt'?'포인트(사용)':'충전(이동)'):x.t==='i'?(MV(x.c)?x.c+'(이동)':'수입'):'지출',x.c,x.t==='i'||x.t==='x'?'':(x.pn||pname(x.p)),'"'+String(x.m||'').replace(/"/g,'""')+'"',x.a,x.i>1?x.i:''].join(',')+'\n');dl('gagyebu.csv',c,'text/csv')};
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.tx)throw 0;S=d;S.rec=S.rec||[];S.applied=S.applied||{};mig();save();toast('불러왔어요');render()}catch(x){toast('올바른 백업 파일이 아니에요')}};r.readAsText(f)};
+let w=0;const wp=$('#wipe');if(wp)wp.onclick=function(){if(!w){w=1;this.textContent='정말 지울까요? 한 번 더 누르세요';this.style.color='#e8553d';setTimeout(()=>{w=0;this.textContent='모든 기록 지우기';this.style.color=''},3000)}else{S={tx:[],rec:[],budget:0,applied:{}};save();render();toast('모두 지웠어요')}};
+}
+}
+function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function bindNum(el){if(!el)return;el.oninput=()=>{const v=el.value.replace(/\D/g,'');el.value=v?won(+v):''}}
+function swipe(el){
+const inn=el.querySelector('.in');let x0=0,y0=0,dx=0,mv=false,open=false;
+el.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;mv=false;inn.style.transition='none'},{passive:true});
+el.addEventListener('touchmove',e=>{const a=e.touches[0].clientX-x0,b=e.touches[0].clientY-y0;if(!mv&&Math.abs(b)>Math.abs(a))return;if(Math.abs(a)>8)mv=true;if(mv){el.querySelector('.del').style.visibility='visible';dx=Math.max(-80,Math.min(0,a+(open?-80:0)));inn.style.transform=`translateX(${dx}px)`}},{passive:true});
+el.addEventListener('touchend',()=>{inn.style.transition='';if(mv){open=dx<-40;inn.style.transform=open?'translateX(-80px)':'';if(!open)setTimeout(()=>el.querySelector('.del').style.visibility='',200)}});
+inn.onclick=()=>{if(mv){mv=false;return}if(open){open=false;inn.style.transform='';setTimeout(()=>el.querySelector('.del').style.visibility='',200);return}{if(el.dataset.id.startsWith('ac')){toast('매월 자동 충전이에요 (계좌분류 입력창에서 금액 변경)');return}const t=S.tx.find(t=>t.id===el.dataset.id);if(t&&t.pc>0&&t.c==='생활비'){const v=eff().find(x=>x.id===t.id);if(v)t.a=v.a}t?openSheet(t):openSheet(eff().find(x=>x.id===el.dataset.id),1)}};
+el.querySelector('.del').onclick=()=>{if(el.dataset.id.startsWith('ac')){toast('금액 변경은 지출에서 계좌분류를 선택하세요');return}if(el.dataset.id.startsWith('lv')){openSheet(eff().find(x=>x.id===el.dataset.id),1);return}S.tx=S.tx.filter(t=>t.id!==el.dataset.id);save();render();toast('삭제했어요')};
+}
+const top=(t,k,ok)=>{const m={};S.tx.forEach(x=>{if(x.t===t&&x[k]&&x.c!=='계좌분류'&&!x.r&&!x.ri&&!x.k&&ok(x[k]))m[x[k]]=(m[x[k]]||0)+1});return Object.keys(m).sort((a,b)=>m[b]-m[a])[0]};
+const dc=t=>top(t,'c',()=>1)||(t==='i'?'월급':'생활비'),dp=()=>top('e','p',p=>/^c[1-5]$/.test(p)||p==='현금'||p==='계좌')||'c1';
+function openSheet(tx,asNew){
+const ed=!!tx&&!asNew;
+const f=tx?{...tx}:{t:'e',a:0,c:dc('e'),p:dp(),i:1,m:'',d:ymd(new Date().getMonth()===cur.getMonth()&&new Date().getFullYear()===cur.getFullYear()?new Date():cur),r:0};
+f.dm='us';if(asNew){f.m='';delete f.auto;delete f.rc}
+if(f.t==='x'){const q=cards().indexOf('동백전');f.dm=f.k||'ch';f.p=q>=0?'c'+(q+1):'동백전';f.t='e';f.c='생활비'}
+else if(f.c==='동백전'&&f.k==='ch'){const q=cards().indexOf('동백전');f.dm='ch';f.p=q>=0?'c'+(q+1):'동백전';f.c='생활비'}
+else if(f.c==='계좌분류'&&f.k==='ch'){f.p='계좌분류';f.dm='ch';f.c='생활비'}
+else if(f.c==='계좌분류'&&f.k==='in'){f.t='e';f.p='계좌분류';f.dm='jw';f.c='생활비'}
+const sh=$('#sheet');let en=false;
+function draw(){
+const cats=f.t==='i'?IC:EC;
+sh.innerHTML=`<div class="seg"><button data-t="e" class="${f.t==='e'?'on':''}">지출</button><button data-t="i" class="${f.t==='i'?'on':''}">수입</button></div>
+<div class="f">금액</div><input class="amtin" id="a" inputmode="numeric" placeholder="0" value="${f.a?won(f.a):''}">
+${f.t==='e'&&f.p==='계좌분류'?`<div class="inst" style="flex-wrap:wrap">${[['ch','충전'],['us','사용'],['jw','지원']].map(m=>`<button data-dm="${m[0]}" class="${f.dm===m[0]?'on':''}">${m[1]}</button>`).join('')}<label class="ib ${acAmt()?'on':''}"><span>월충전</span><input id="acm" inputmode="numeric" style="width:8ch" value="${acAmt()?won(acAmt()):''}"><span>원</span></label></div><div style="color:var(--sub);font-size:15px;margin-top:4px">${f.dm==='ch'?'지출로 잡혀요':f.dm==='jw'?'수입으로 잡혀요':'잔액 '+won(bal('계좌분류'))+'원'}${acAmt()?' · 매월 1일 '+won(acAmt())+'원 자동 충전 중':' · 월충전 금액을 넣으면 매월 자동 충전돼요'}</div>`:f.t==='e'&&isDB(f.p)?`<div class="inst">${[['ch','충전'],['us','사용'],['pt','포인트']].map(m=>`<button data-dm="${m[0]}" class="${f.dm===m[0]?'on':''}">${m[1]}</button>`).join('')}<small style="color:var(--sub)">${f.dm==='ch'?'계좌→동백전 이동':f.dm==='pt'?'수입·지출 아님':'잔액 '+won(bal('동백전'))+'원'}</small></div>`:f.t==='e'&&isCard(f.p)?`<div class="inst"><button id="i1" class="${(f.i||1)<2?'on':''}">일시불</button><label class="ib ${(f.i||1)>=2?'on':''}"><span>할부</span><input id="in" inputmode="numeric" maxlength="2" value="${(f.i||1)>=2?f.i:''}"><span>개월</span></label><small id="ih" style="color:var(--sub)"></small></div>`:''}
+<div class="f">날짜</div><input class="in2" type="date" id="d" value="${f.d}">
+${!(f.t==='e'&&(isDB(f.p)||f.p==='계좌분류')&&f.dm!=='us')?`<div class="f">분류</div><button id="cso" style="width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink)">${(cats.find(c=>c[0]===f.c)||['',''])[1]} ${f.c||'선택'} <span style="float:right;color:var(--sub)">${f.co?'▴':'▾'}</span></button>${f.co?`<div id="cs" style="max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;margin-top:6px;background:#fff">${cats.map(c=>`<button data-c="${c[0]}" style="display:block;width:100%;text-align:left;padding:12px;border:0;border-bottom:1px solid var(--line);background:${f.c===c[0]?'var(--pri2)':'#fff'};font:inherit;color:var(--ink)">${c[1]} ${c[0]}</button>`).join('')}</div>`:''}`:''}
+${f.t==='e'?`<div class="f">결제수단<button class="lk" id="en">${en?'완료':'✎ 카드 이름 바꾸기'}</button></div>
+${en?`<div class="cg">${[1,2,3,4,5].map(i=>`<div><input class="ci" data-i="${i-1}" maxlength="2" placeholder="아이콘" value="${esc((S.cic||{})[cards()[i-1]]||(/동백전/.test(cards()[i-1])?'🌺':'💳'))}" style="width:100%;min-width:0;text-align:center;font-size:20px;border:0;background:transparent;outline:0;padding:0 0 2px"><input class="cn" data-i="${i-1}" maxlength="6" value="${esc(cards()[i-1])}"></div>`).join('')}</div>`:''}
+${en?`<div class="cg" style="margin-top:4px">${[1,2,3,4,5].map(i=>`<button class="cd ${cts()[i-1]==='d'?'on':''}" data-ct="${i-1}">${cts()[i-1]==='d'?'즉시':'일반'}</button>`).join('')}</div><div style="color:var(--sub);font-size:14.4px;margin-top:3px">즉시 = 동백전·직불카드(현금처럼 바로 출금) / 일반 = 다음 달에 출금 (기본)</div>`:''}
+${en?'':(()=>{const L=[1,2,3,4,5].map(i=>['c'+i,dn(cards()[i-1])]).concat([['현금','현금'],['계좌','계좌'],['계좌분류','계좌분류']]);const cu=L.find(x=>x[0]===f.p)||['','선택'];return `<button id="pyo" style="width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink)">${esc(cu[1])} <span style="float:right;color:var(--sub)">${f.po?'▴':'▾'}</span></button>${f.po?`<div style="max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;margin-top:6px;background:#fff">${L.map(x=>`<button data-p="${x[0]}" style="display:block;width:100%;text-align:left;padding:12px;border:0;border-bottom:1px solid var(--line);background:${f.p===x[0]?'var(--pri2)':'#fff'};font:inherit;color:var(--ink)">${esc(x[1])}</button>`).join('')}</div>`:''}`})()}`:''}
+<div class="f">내용 (선택)</div><input class="in2" id="m" placeholder="예: 마트 장보기" value="${esc(f.m)}" autocomplete="off"><div class="chips" id="sg" style="margin-top:4px"></div>
+${ed?'':`<div class="f">반복 (고정항목으로 등록)</div><div class="chips">${[['','안 함'],['w','매주'],['m','매월'],['y','매년']].map(x=>`<button data-rp="${x[0]}" class="${(f.rp||'')===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`}
+<button class="btn p" id="ok">${ed?'수정 완료':'저장'}</button>
+${ed?'<button class="btn g" id="rm">삭제</button>':''}
+<button class="btn g" id="cl">닫기</button>`;
+const mi=$('#m'),sgd=()=>{const q=mi.value.trim().toLowerCase(),o=$('#sg');if(!q){o.innerHTML='';return}o.innerHTML=words().filter(w=>w.toLowerCase().includes(q)&&w.toLowerCase()!==q).slice(0,6).map(w=>`<button class="ip">${esc(w)}</button>`).join('');o.querySelectorAll('button').forEach(b=>b.onclick=()=>{mi.value=b.textContent;f.m=b.textContent;o.innerHTML=''})};mi.oninput=sgd;sgd();
+bindNum($('#a'));$('#a').addEventListener('input',updHint);updHint();
+sh.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{keep();f.t=b.dataset.t;f.c=dc(f.t);draw()});
+{const o=sh.querySelector('#cso');if(o)o.onclick=()=>{keep();f.co=!f.co;draw()}}sh.querySelectorAll('#cs button').forEach(b=>b.onclick=()=>{keep();f.c=b.dataset.c;f.co=0;draw()});
+{const o=sh.querySelector('#pyo');if(o)o.onclick=()=>{keep();f.po=!f.po;draw()}}sh.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{keep();f.po=0;f.p=b.dataset.p;f.dm='us';if(!f.rpSet)f.rp='';if(!isCard(f.p))f.i=1;draw()});
+const am=$('#acm');if(am){bindNum(am);am.onchange=()=>{const v=parseInt(am.value.replace(/\D/g,''))||0,k=ymd(new Date()).slice(0,7);S.acm=(S.acm||[]).filter(e=>e.s!==k);S.acm.push({s:k,a:v});save();toast(v?'매월 '+won(v)+'원 자동 충전':'자동 충전을 껐어요');keep();render();draw()}}
+const i1=$('#i1'),inn=$('#in');
+if(i1){
+const sync=()=>{i1.classList.toggle('on',(f.i||1)<2);inn.parentNode.classList.toggle('on',(f.i||1)>=2)};
+i1.onclick=()=>{f.i=1;inn.value='';sync();updHint()};
+inn.oninput=()=>{inn.value=inn.value.replace(/\D/g,'');const n=parseInt(inn.value)||0;f.i=n>=2?n:1;sync();updHint()};
+}
+sh.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{keep();f.dm=b.dataset.dm;if(!f.rpSet&&f.p==='계좌분류')f.rp=f.dm==='us'?'':'m';draw()});
+sh.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{keep();f.rp=b.dataset.rp;f.rpSet=1;draw()});
+sh.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{keep();S.ct=cts().slice();S.ct[+b.dataset.ct]=S.ct[+b.dataset.ct]==='d'?'c':'d';save();render();draw()});
+const eb=$('#en');if(eb)eb.onclick=()=>{keep();en=!en;draw()};
+$('#cl').onclick=close;
+if(ed){let w=0;$('#rm').onclick=function(){if(!w){w=1;this.textContent='한 번 더 누르면 삭제돼요';this.style.color='#e8553d'}else{S.tx=S.tx.filter(t=>t.id!==tx.id);save();close();render();toast('삭제했어요')}}}
+$('#ok').onclick=()=>{
+keep();
+if(!f.a){toast('금액을 입력해주세요');return}
+if(!f.d){toast('날짜를 선택해주세요');return}
+let T=f.t,C=f.c,P=f.p,XK=f.k;
+if(T==='e'&&P==='계좌분류'&&f.dm==='ch'){C='계좌분류';XK='ch';P='계좌'}
+else if(T==='e'&&P==='계좌분류'&&f.dm==='jw'){T='i';C='계좌분류';XK='in';P=''}
+else if(T==='e'&&P==='계좌분류'){XK=undefined}
+else if(T==='e'&&isDB(P)&&f.dm==='ch'){C='동백전';XK='ch';P='계좌'}
+else if(T==='e'&&isDB(P)&&f.dm!=='us'){T='x';C='동백전';XK=f.dm;P=''}
+const ii=(T==='e'&&isCard(P)&&!isDB(P))?(f.i||1):1;
+const np=T==='i'||T==='x'?'':P;
+if(ed){const pn=(tx.p===np&&tx.pn)?tx.pn:snap(np);Object.assign(tx,{t:T,a:f.a,c:C,p:np,pn,i:ii,pc:0,m:f.m,d:f.d,k:XK})}
+else{
+const rc=T==='x'?'':f.rp||'',row={id:uid(),d:f.d,t:T,a:f.a,c:C,p:np,pn:snap(np),i:ii,pc:(T==='e'&&C==='생활비'&&f.pc>0)?f.pc:0,m:f.m,r:rc?1:0,rf:rc||undefined,k:XK};
+S.tx.push(row);
+if(rc){const rid=uid();row.ri=rid;S.rec.push({id:rid,k:XK,pc:row.pc,t:T,a:f.a,c:C,p:row.p,i:ii,m:f.m,f:rc,day:+f.d.slice(8),mo:+f.d.slice(5,7),wd:new Date(f.d+'T00:00:00').getDay(),s:f.d});const k=f.d.slice(0,7);if(rc!=='w')(S.applied[k]=S.applied[k]||[]).push(rid)}
+}
+if(f.m&&f.m.trim()){S.mw=[f.m.trim()].concat((S.mw||[]).filter(w=>w!==f.m.trim())).slice(0,1000)}
+save();
+const k=f.d.slice(0,7);cur=new Date(+k.slice(0,4),+k.slice(5)-1,1);
+close();tab='list';render();toast('저장했어요');
+};
+}
+function updHint(){const h=$('#ih');if(!h)return;const n=f.i||1,a=parseInt(($('#a').value||'').replace(/\D/g,''))||0;h.textContent=n>=2&&a?'매월 약 '+won(a/n)+'원':''}
+function keep(){const a=$('#a');if(a)f.a=parseInt(a.value.replace(/\D/g,''))||0;const d=$('#d');if(d)f.d=d.value;const m=$('#m');if(m)f.m=m.value;const ns=sh.querySelectorAll('.cn');if(ns.length){S.tx.forEach(x=>{if(!x.pn&&/^c[1-5]$/.test(x.p||''))x.pn=pname(x.p)});const oc=cards().slice(),ot=cts().slice();S.cards=oc.slice();ns.forEach(n=>{S.cards[+n.dataset.i]=n.value.trim()||'카드'+(+n.dataset.i+1)});S.ctn=S.ctn||{};S.ct=ot.slice();S.cic=S.cic||{};oc.forEach(o=>{if(!S.cic[o])S.cic[o]=/동백전/.test(o)?'🌺':'💳'});S.cards.forEach((nw,i)=>{if(nw!==oc[i]){S.ctn[oc[i]]=ot[i];S.ct[i]=S.ctn[nw]||'c'}});sh.querySelectorAll('.ci').forEach(el=>{const nw=S.cards[+el.dataset.i],v=el.value.trim();if(v&&!(v==='💳'&&/동백전/.test(nw)))S.cic[nw]=v;else if(v==='💳'&&/동백전/.test(nw))delete S.cic[nw];else if(S.cic[nw]&&nw===oc[+el.dataset.i])delete S.cic[nw]});save()}}
+draw();$('#bg').classList.add('on');sh.classList.add('on');
+if(!ed)setTimeout(()=>{try{$('#a').focus()}catch(e){}},50);
+}
+function close(){$('#bg').classList.remove('on');$('#sheet').classList.remove('on')}
+$('#bg').onclick=close;
+$('#fab').onclick=()=>openSheet();
+document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;ghOpen=false;wpOpen=false;render();scrollTo(0,0)});
+$('#ic').href='data:image/png;base64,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';
+if(mig())save();
 render();
+ghBackup(false);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ghBackup(false)});
+})();
 </script>
 </body>
 </html>
